@@ -1,0 +1,178 @@
+import { motion } from "framer-motion";
+import { Copy, Check, Sparkles, Lock, Unlock } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
+import { useState, useEffect } from "react";
+import toast from 'react-hot-toast';
+
+function SuccessState({ onReset, isSecret }: { onReset: () => void, isSecret: boolean }) {
+    const accentColor = isSecret ? "#FF007A" : "#CCFF00";
+    const [copied, setCopied] = useState(false);
+    const [copiedLink, setCopiedLink] = useState(false);
+    const retrievalCode = "V-8829-ALPHA";
+    const shareLink = "https://void-drop.io/xY92jL";
+    
+    // Auto-shred countdown timer
+    const [timeLeft, setTimeLeft] = useState(10798); // 2:59:58
+    
+    useEffect(() => {
+        const timer = setInterval(() => {
+            setTimeLeft(prev => prev > 0 ? prev - 1 : 0);
+        }, 1000);
+        return () => clearInterval(timer);
+    }, []);
+    
+    const formatTime = (seconds: number) => {
+        const h = Math.floor(seconds / 3600);
+        const m = Math.floor((seconds % 3600) / 60);
+        const s = seconds % 60;
+        return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    };
+
+    const handleCopyCode = () => {
+      navigator.clipboard.writeText(retrievalCode);
+      setCopied(true);
+      toast.success('CODE COPIED TO CLIPBOARD', {
+        icon: <Check/>,
+        style: {
+          boxShadow: `4px 4px 0px ${accentColor}`,
+        },
+      });
+      setTimeout(() => setCopied(false), 2000);
+    };
+
+    const handleCopyLink = () => {
+      navigator.clipboard.writeText(shareLink);
+      setCopiedLink(true);
+      toast.success('LINK COPIED TO CLIPBOARD', {
+        icon: <Check/>,
+        style: {
+          boxShadow: `4px 4px 0px ${accentColor}`,
+        },
+      });
+      setTimeout(() => setCopiedLink(false), 2000);
+    };
+
+    return (
+        <motion.div 
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ type: "spring", damping: 20 }}
+            className="bg-black border-4 border-white p-4 sm:p-8 mb-20 relative overflow-hidden"
+            style={{
+                boxShadow: `12px 12px 0px ${accentColor}`
+            }}
+        >
+            <div className="space-y-4 sm:space-y-6 relative z-10">
+                {/* Header */}
+                <div className="text-center border-b-2 border-white/20 pb-4 sm:pb-6">
+                    <motion.h2 
+                        initial={{ y: -20 }}
+                        animate={{ y: 0 }}
+                        className="text-2xl sm:text-4xl font-black mb-2"
+                        style={{ color: accentColor }}
+                    >
+                        PAYLOAD DEPLOYED
+                    </motion.h2>
+                    <p className="text-[10px] sm:text-xs font-mono opacity-50 tracking-widest">SHARE CREDENTIALS GENERATED</p>
+                </div>
+                
+                {/* Status Report & QR Code Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+                    {/* Left: QR Code */}
+                    <div className="flex justify-center items-center relative py-4">
+                        {/* Viewfinder Brackets */}
+                        <div className="absolute -top-2 -left-2 w-8 h-8 sm:w-10 sm:h-10 border-t-4 border-l-4" style={{ borderColor: accentColor }} />
+                        <div className="absolute -top-2 -right-2 w-8 h-8 sm:w-10 sm:h-10 border-t-4 border-r-4" style={{ borderColor: accentColor }} />
+                        <div className="absolute -bottom-2 -left-2 w-8 h-8 sm:w-10 sm:h-10 border-b-4 border-l-4" style={{ borderColor: accentColor }} />
+                        <div className="absolute -bottom-2 -right-2 w-8 h-8 sm:w-10 sm:h-10 border-b-4 border-r-4" style={{ borderColor: accentColor }} />
+
+                        <div className="p-4 sm:p-6 bg-white">
+                            <QRCodeSVG value={shareLink} size={200} level="H" bgColor="#FFFFFF" fgColor="#000000" className="w-full h-auto max-w-[180px] sm:max-w-[220px]" />
+                        </div>
+                    </div>
+                    
+                    {/* Right: Status Report */}
+                    <div className="space-y-3">
+                        <h3 className="text-sm font-mono font-bold mb-3" style={{ color: accentColor }}>STATUS_REPORT</h3>
+                        
+                        {/* Security Status */}
+                        <div className="bg-zinc-900 border-2 border-white p-3">
+                            <div className="flex items-center justify-between mb-1">
+                                <span className="text-xs font-mono opacity-50">Security:</span>
+                                {isSecret ? <Lock size={14} style={{ color: accentColor }} /> : <Unlock size={14} style={{ color: accentColor }} />}
+                            </div>
+                            <p className="text-sm font-black" style={{ color: accentColor }}>{isSecret ? "ENCRYPTED" : "UNLOCKED"}</p>
+                        </div>
+                        
+                        {/* Payload Size */}
+                        <div className="bg-zinc-900 border-2 border-white p-3">
+                            <p className="text-xs font-mono opacity-50 mb-1">Payload_Size:</p>
+                            <p className="text-sm font-black" style={{ color: accentColor }}>42 KB</p>
+                        </div>
+                        
+                        {/* Integrity */}
+                        <div className="bg-zinc-900 border-2 border-white p-3">
+                            <p className="text-xs font-mono opacity-50 mb-1">Integrity:</p>
+                            <p className="text-sm font-black text-green-400">VERIFIED</p>
+                        </div>
+                        
+                        {/* Auto Shred Timer */}
+                        <div className="border-2 border-white p-3" style={{ backgroundColor: accentColor }}>
+                            <p className="text-xs font-mono font-bold mb-1 text-black">AUTO_SHRED</p>
+                            <p className="text-2xl font-black text-black font-mono">{formatTime(timeLeft)}</p>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Retrieval Code */}
+                <div>
+                    <label className="text-xs sm:text-sm font-mono font-bold mb-2 sm:mb-3 block" style={{ color: accentColor }}>RETRIEVAL CODE</label>
+                    <div 
+                        onClick={handleCopyCode}
+                        className={`bg-zinc-900 border-2 border-white px-4 sm:px-5 py-3 sm:py-4 flex items-center justify-between group cursor-pointer ${!isSecret ? "hover:border-[#CCFF00] hover:shadow-[6px_6px_0px_#CCFF00]" : "hover:border-[#FF007A] hover:shadow-[6px_6px_0px_#FF007A]"} transition-all`}
+                    >
+                        <code className="text-base sm:text-xl font-black tracking-widest break-all" style={{ color: accentColor }}>
+                            {retrievalCode}
+                        </code>
+                        <motion.div
+                            animate={copied ? { scale: [1, 1.2, 1], rotate: [0, 10, -10, 0] } : {}}
+                            className="relative ml-3 flex-shrink-0"
+                        >
+                            {copied ? (
+                                <>
+                                    <Check size={20} className="sm:w-6 sm:h-6" style={{ color: accentColor }} />
+                                    <Sparkles size={12} className="sm:w-[14px] sm:h-[14px] absolute -top-2 -right-2 animate-ping" style={{ color: accentColor }} />
+                                </>
+                            ) : (
+                                <Copy size={18} className="sm:w-5 sm:h-5" style={{ color: accentColor }} />
+                            )}
+                        </motion.div>
+                    </div>
+                </div>
+
+                {/* Share Link */}
+                <div>
+                    <label className="text-xs sm:text-sm font-mono font-bold mb-2 sm:mb-3 block" style={{ color: accentColor }}>SHARE LINK</label>
+                    <div 
+                        onClick={handleCopyLink}
+                        className={`bg-zinc-900 border-2 border-white p-3 sm:p-4 flex items-center justify-between group cursor-pointer ${!isSecret ? "hover:border-[#CCFF00] hover:shadow-[6px_6px_0px_#CCFF00]" : "hover:border-[#FF007A] hover:shadow-[6px_6px_0px_#FF007A]"} transition-all`}
+                    >
+                        <code className="text-xs sm:text-sm font-bold text-zinc-300 group-hover:text-white transition-colors break-all">{shareLink}</code>
+                        <motion.div
+                            animate={copiedLink ? { scale: [1, 1.2, 1], rotate: [0, 10, -10, 0] } : {}}
+                            className="ml-3 flex-shrink-0"
+                        >
+                            {copiedLink ? (
+                                <Check size={18} className="sm:w-5 sm:h-5" style={{ color: accentColor }} />
+                            ) : (
+                                <Copy size={18} className="sm:w-5 sm:h-5" style={{ color: accentColor }} />
+                            )}
+                        </motion.div>
+                    </div>
+                </div>
+            </div>
+        </motion.div>
+    );
+}
+
+export default SuccessState;

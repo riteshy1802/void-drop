@@ -1,8 +1,12 @@
 @import "tailwindcss";
+@import 'react-tooltip/dist/react-tooltip.css';
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #cb8b8b;
+  --primary: #CCFF00;
+  /* Electric Lime */
+  --secondary: #FF007A;
+  /* Cyber Pink */
 }
 
 @theme inline {
@@ -10,6 +14,22 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background-color: var(--background);
+  color: white;
+  font-family: 'JetBrains Mono', monospace;
+  /* The Hacker Grid Background */
+  background-image:
+    linear-gradient(to right, #111 1px, transparent 1px),
+    linear-gradient(to bottom, #111 1px, transparent 1px);
+  background-size: 20px 20px;
+  scroll-behavior: smooth;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -23,4 +43,39 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+h1,
+h2,
+.syne {
+  font-family: 'Syne', sans-serif;
+  text-transform: uppercase;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1a1a1a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(204, 255, 0, 0.3), rgba(100, 150, 50, 0.3));
+  border-radius: 0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(204, 255, 0, 0.5), rgba(100, 150, 50, 0.5));
+}
+
+/* Brutalist Utility */
+.brutalist-border {
+  @apply border-[3px] border-white shadow-[4px_4px_0px_0px_rgb(255_255_255_/_1)];
+}
+
+.brutalist-card {
+  @apply bg-black border-[3px] border-white p-6 shadow-[8px_8px_0px_0px_var(--primary)];
 }
