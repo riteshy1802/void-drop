@@ -28,7 +28,7 @@ export const MetricsService = {
         * Updates the global stats for the VOID-DROP footer
         * When a document is added.
     */
-    async updateMetrics(fileType:string, tx?: any){
+    async updateMetrics(fileType: UploadType | string, tx?: any){
         const db = tx || prisma;
         const typeToColumn: Record<UploadType, string> = {
             [UploadType.RAW_TEXT]: "raw_text_count",

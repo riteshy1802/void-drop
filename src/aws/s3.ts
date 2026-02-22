@@ -1,5 +1,6 @@
 import {S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand} from "@aws-sdk/client-s3"
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner"
+import { Upload } from "@aws-sdk/lib-storage";
 
 const s3 = new S3Client({
     region:process.env.AWS_REGION!,
@@ -17,18 +18,21 @@ export const s3Service = {
      * @param mimeType : string
      * @returns 
      */
-    async uploadFile(key:string, body:Buffer | Uint8Array, mimeType:string){
-        const command = new PutObjectCommand({
-            Bucket: process.env.S3_BUCKET_NAME!,
-            Key:key,
-            Body: body,
-            ContentType: mimeType
+    async uploadFile(key: string, body: any, mimeType: string) {
+        const parallelUploads3 = new Upload({
+            client: s3,
+            params: {
+                Bucket: process.env.S3_BUCKET_NAME!,
+                Key: key,
+                Body: body,
+                ContentType: mimeType,
+            },
+            // Optional: fine-tune part size for speed (e.g., 5MB parts)
+            partSize: 1024 * 1024 * 5, 
+            queueSize: 4, 
         });
-        const response = await s3.send(command);
-        if (response.$metadata.httpStatusCode === 200) {
-            return { success: true, key };
-        }
-        throw new Error("Upload failed");
+
+        return await parallelUploads3.done();
     },
 
     /**

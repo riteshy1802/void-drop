@@ -1,6 +1,14 @@
 import { randomBytes } from 'crypto';
 import { createCipheriv, createDecipheriv } from 'crypto';
+import bcrypt from 'bcryptjs';
 
+const SALT_ROUNDS = 10;
+
+/**
+ * Used to generate a secure code (retrieval code) default length of 6
+ * @param length 
+ * @returns 
+ */
 export function generatePerfectlySecureCode(length: number = 6): string {
     const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     const charLength = characters.length;
@@ -23,6 +31,11 @@ const algorithm = "aes-256-cbc"
 const key = Buffer.from(process.env.ENCRYPTION_KEY || '', 'hex'); // Since Buffer holds them in bytes which is needed by the cryptographic algos in our use, not string
 const iv = Buffer.from(process.env.FIXED_IV || '', 'hex');
 
+/**
+ * Used for encrypting the retrieval code
+ * @param text 
+ * @returns 
+ */
 export function encryptCode(text:string){
   const cipher = createCipheriv(algorithm, key, iv);
   let encrypted = cipher.update(text, 'utf8', 'hex')
@@ -30,6 +43,11 @@ export function encryptCode(text:string){
   return encrypted;
 }
 
+/**
+ * Used to Decrypt the stored encryptedCode for retreival check
+ * @param encryptedText 
+ * @returns 
+ */
 export function decryptCode(encryptedText:string){
   const decipher = createDecipheriv(algorithm, key, iv);
   let decrypted = decipher.update(encryptedText, 'utf8', 'hex');
@@ -37,4 +55,21 @@ export function decryptCode(encryptedText:string){
   return decrypted;
 }
 
-generatePerfectlySecureCode()
+/**
+ * Converts a plain text password into a one-way hash.
+ */
+export async function hashPassword(password: string): Promise<string> {
+  // This generates a salt and hashes the password in one go
+  // The salt is actually embedded inside the resulting string!
+  return await bcrypt.hash(password, SALT_ROUNDS);
+}
+
+/**
+ * Used to validate the password during the retrieval
+ * @param password 
+ * @param hash 
+ * @returns 
+ */
+export async function verifyPassword(password: string, hash:string){
+  return await bcrypt.compare(password, hash);
+}

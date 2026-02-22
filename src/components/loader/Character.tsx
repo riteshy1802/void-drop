@@ -87,6 +87,17 @@ const Character: React.FC = () => {
           right:-58px;
           top:-7px;
         }
+        .hs-face:after {
+          content: "";
+          height: 6.5px;
+          width: 6.5px;
+          background: white;
+          right: 2px;
+          top: 3.5px;
+          position: absolute;
+          transform: rotate(40deg);
+          border-radius: 0 0 0 2px;
+        }
 
         /* KEYFRAMES */
 

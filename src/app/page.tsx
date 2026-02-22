@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Shield, Zap, FileUp, Type, Eye, EyeOff, ChevronRight, Brain, Plus } from "lucide-react";
+import { Shield, Zap, FileUp, Type, Eye, EyeOff, ChevronRight, Brain, Plus, X, File } from "lucide-react";
 import TabButton from "@/components/reusable/TabButton";
 import SuccessState from "@/components/success/SuccessState";
 import { Tooltip } from 'react-tooltip';
@@ -23,8 +23,12 @@ export default function VoidDrop() {
   const [content, setContent] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
   const MAX_CHARS = 5000;
+  const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
   const loadingRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
   // File statistics tracking
   const [fileStats, setFileStats] = useState({
@@ -52,7 +56,7 @@ export default function VoidDrop() {
   }, [isUploading]);
 
   const handleSend = () => {
-    if ((content || mode === "file") && (!isSecret || password.trim())) {
+    if ((content || uploadedFile) && (!isSecret || password.trim())) {
       setIsSubmitted(false);
       setIsUploading(true);
       setTimeout(() => {
@@ -60,6 +64,36 @@ export default function VoidDrop() {
         setIsSubmitted(true);
       }, 3000);
     }
+  };
+
+  const handleFileSelect = (file: File) => {
+    if (file.size > MAX_FILE_SIZE) {
+      alert('File size exceeds 10MB limit');
+      return;
+    }
+    setUploadedFile(file);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files[0];
+    if (file) handleFileSelect(file);
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = () => {
+    setIsDragging(false);
+  };
+
+  const formatFileSize = (bytes: number) => {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
   };
 
   return (
@@ -154,11 +188,134 @@ export default function VoidDrop() {
                     </div>
                   </div>
                 ) : (
-                  <div className={`w-full h-64 bg-zinc-900 border-2 border-dashed border-white flex flex-col items-center justify-center ${!isSecret ? "group-hover:border-[#CCFF00]" : "group-hover:border-[#FF007A]"} transition-colors cursor-pointer`}>
-                    <FileUp size={48} className="mb-4 group-hover:animate-bounce w-10 h-10 sm:w-12 sm:h-12" />
-                    <span className="font-bold text-sm sm:text-base">DROP FILE HERE</span>
-                    <span className="text-[10px] mt-2 opacity-50">MAX SIZE: 10MB</span>
-                  </div>
+                  <>
+                    {!uploadedFile ? (
+                      <div
+                        onDrop={handleDrop}
+                        onDragOver={handleDragOver}
+                        onDragLeave={handleDragLeave}
+                        onClick={() => fileInputRef.current?.click()}
+                        className={`w-full h-64 border-2 border-dashed flex flex-col items-center justify-center transition-all duration-300 cursor-pointer ${
+                          isDragging
+                            ? isSecret
+                              ? "border-[#FF007A] bg-[#FF007A]/20 shadow-[0_0_40px_rgba(255,0,122,0.6)] scale-[1.02]"
+                              : "border-[#CCFF00] bg-[#CCFF00]/20 shadow-[0_0_40px_rgba(204,255,0,0.6)] scale-[1.02]"
+                            : isSecret
+                            ? "border-white bg-zinc-900 group-hover:border-[#FF007A] group-hover:bg-[#FF007A]/5"
+                            : "border-white bg-zinc-900 group-hover:border-[#CCFF00] group-hover:bg-[#CCFF00]/5"
+                        }`}
+                      >
+                        <FileUp 
+                          size={48} 
+                          className={`mb-4 w-10 h-10 sm:w-12 sm:h-12 transition-all duration-300 ${
+                            isDragging 
+                              ? isSecret
+                                ? "text-[#FF007A] animate-bounce scale-110"
+                                : "text-[#CCFF00] animate-bounce scale-110"
+                              : "group-hover:animate-bounce"
+                          }`} 
+                        />
+                        <span className={`font-bold text-sm sm:text-base transition-colors duration-300 ${
+                          isDragging && (isSecret ? "text-[#FF007A]" : "text-[#CCFF00]")
+                        }`}>
+                          {isDragging ? "RELEASE TO UPLOAD" : "DROP FILE HERE"}
+                        </span>
+                        <span className="text-[10px] mt-2 opacity-50">OR CLICK TO BROWSE</span>
+                        <span className="text-[10px] mt-1 opacity-50">MAX SIZE: 10MB</span>
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          onChange={(e) => e.target.files?.[0] && handleFileSelect(e.target.files[0])}
+                          className="hidden"
+                        />
+                      </div>
+                    ) : (
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ 
+                          opacity: 1, 
+                          scale: 1,
+                          backgroundColor: isDragging 
+                            ? isSecret 
+                              ? 'rgba(255, 0, 122, 0.15)' 
+                              : 'rgba(204, 255, 0, 0.15)'
+                            : 'rgb(24, 24, 27)'
+                        }}
+                        whileHover={{ 
+                          scale: 1.01,
+                          boxShadow: isSecret ? '0 0 15px rgba(255, 0, 122, 0.2)' : '0 0 15px rgba(204, 255, 0, 0.2)'
+                        }}
+                        transition={{ duration: 0.2 }}
+                        onDragOver={handleDragOver}
+                        onDragLeave={handleDragLeave}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          setIsDragging(false);
+                          const file = e.dataTransfer.files[0];
+                          if (file) handleFileSelect(file);
+                        }}
+                        className={`w-full border-2 p-4 transition-all cursor-pointer relative overflow-hidden ${
+                          isDragging
+                            ? isSecret
+                              ? "border-[#FF007A] shadow-[0_0_30px_rgba(255,0,122,0.5)]"
+                              : "border-[#CCFF00] shadow-[0_0_30px_rgba(204,255,0,0.5)]"
+                            : isSecret
+                            ? "border-[#FF007A]"
+                            : "border-[#CCFF00]"
+                        }`}
+                      >
+                        {isDragging && (
+                          <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            className={`absolute inset-0 border-4 border-dashed pointer-events-none ${
+                              isSecret ? "border-[#FF007A] bg-[#FF007A]/20" : "border-[#CCFF00] bg-[#CCFF00]/20"
+                            }`}
+                          >
+                            <div className="absolute inset-0 flex items-center justify-center">
+                              <motion.div
+                                animate={{ scale: [1, 1.1, 1] }}
+                                transition={{ repeat: Infinity, duration: 1 }}
+                              >
+                                <FileUp size={48} className={isSecret ? "text-[#FF007A]" : "text-[#CCFF00]"} />
+                              </motion.div>
+                            </div>
+                          </motion.div>
+                        )}
+                        <div className="flex items-start justify-between gap-3 relative z-10">
+                          <div className="flex items-start gap-3 flex-1 min-w-0">
+                            <motion.div 
+                              whileHover={{ rotate: [0, -5, 5, 0] }}
+                              transition={{ duration: 0.3 }}
+                              className={`p-3 border-2 transition-all ${
+                                isSecret ? "border-[#FF007A] bg-[#FF007A]/10" : "border-[#CCFF00] bg-[#CCFF00]/10"
+                              }`}
+                            >
+                              <File size={24} className={isSecret ? "text-[#FF007A]" : "text-[#CCFF00]"} />
+                            </motion.div>
+                            <div className="flex-1 min-w-0">
+                              <p className="font-mono font-bold text-sm truncate">{uploadedFile.name}</p>
+                              <p className="font-mono text-xs opacity-50 mt-1">{formatFileSize(uploadedFile.size)}</p>
+                              <p className="font-mono text-[10px] opacity-30 mt-1 uppercase">{uploadedFile.type || 'Unknown type'}</p>
+                            </div>
+                          </div>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setUploadedFile(null);
+                            }}
+                            className={`p-2 cursor-pointer border-2 transition-all hover:scale-110 hover:rotate-90 ${
+                              isSecret
+                                ? "border-[#FF007A] text-[#FF007A] hover:bg-[#FF007A] hover:text-white"
+                                : "border-[#CCFF00] text-[#CCFF00] hover:bg-[#CCFF00] hover:text-black"
+                            }`}
+                          >
+                            <X size={16} />
+                          </button>
+                        </div>
+                      </motion.div>
+                    )}
+                  </>
                 )}
               </div>
 
@@ -194,10 +351,10 @@ export default function VoidDrop() {
 
               {/* Action Button */}
           <motion.button
-            whileHover={{ scale: 1.02, x: -4, y: -4, boxShadow: `8px 8px 0px ${isSecret ? '#FF007A' : '#CCFF00'}` }}
-            whileTap={{ scale: 0.98 }}
+            whileHover={!(isUploading || (isSecret && !password.trim()) || (mode === "file" && !uploadedFile)) ? { scale: 1.02, x: -4, y: -4, boxShadow: '8px 8px 0px #fff' } : {}}
+            whileTap={!(isUploading || (isSecret && !password.trim()) || (mode === "file" && !uploadedFile)) ? { scale: 0.98 } : {}}
             onClick={handleSend}
-            disabled={isUploading || (isSecret && !password.trim())}
+            disabled={isUploading || (isSecret && !password.trim()) || (mode === "file" && !uploadedFile)}
             className={`w-full mt-6 py-3 sm:py-4 cursor-pointer font-black text-lg sm:text-xl flex items-center justify-center gap-3 transition-all ${isSecret ? "bg-[#FF007A] text-white" : "bg-[#CCFF00] text-black"} disabled:opacity-50 disabled:cursor-not-allowed`}
           >
             UPLOAD {mode == 'text' ? "TEXT" : "FILE"} <Zap size={20} className="sm:w-6 sm:h-6" fill="currentColor" />
@@ -235,7 +392,7 @@ export default function VoidDrop() {
               animate={{ opacity: 1, y: 0 }}
               className="mt-8"
             >
-              <SuccessState onReset={() => { setIsSubmitted(false); setContent(""); setPassword(""); }} />
+              <SuccessState onReset={() => { setIsSubmitted(false); setContent(""); setPassword(""); setUploadedFile(null); }} />
             </motion.div>
           )}
         </AnimatePresence>

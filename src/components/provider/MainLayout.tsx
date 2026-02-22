@@ -31,12 +31,12 @@ export function MainLayout({children} : MainLayoutProps){
                     {/* Total Files - Large */}
                     <div className={`col-span-2 md:col-span-2 border-2 p-6 cursor-pointer transition-all group ${isSecret ? "border-[#FF007A] bg-[#0A0101] hover:bg-[#FF007A]" : "border-[#CCFF00] bg-[#0A0101] hover:bg-[#CCFF00]"}`}>
                         <div className="flex items-center justify-between">
-                        <div>
-                            <p className={`font-mono text-sm mb-1 transition-all ${isSecret ? "opacity-50 group-hover:text-black group-hover:opacity-100" : "opacity-50 group-hover:text-black group-hover:opacity-100"}`}>TOTAL UPLOADS</p>
-                            <h2 className={`text-5xl font-black transition-all ${isSecret ? "text-[#FF007A] group-hover:text-black" : "text-[#CCFF00] group-hover:text-black"}`}>{totalFiles}</h2>
-                            <p className={`font-mono text-xs mt-2 transition-all ${isSecret ? "opacity-30 group-hover:text-black group-hover:opacity-70" : "opacity-30 group-hover:text-black group-hover:opacity-70"}`}>FILES IN THE VOID</p>
-                        </div>
-                        <Plus size={48} className="opacity-20 group-hover:opacity-40 transition-all group-hover:text-black" />
+                            <div>
+                                <p className={`font-mono text-sm mb-1 transition-all ${isSecret ? "opacity-50 group-hover:text-black group-hover:opacity-100" : "opacity-50 group-hover:text-black group-hover:opacity-100"}`}>TOTAL UPLOADS</p>
+                                <h2 className={`text-5xl font-black transition-all ${isSecret ? "text-[#FF007A] group-hover:text-black" : "text-[#CCFF00] group-hover:text-black"}`}>{totalFiles}</h2>
+                                <p className={`font-mono text-xs mt-2 transition-all ${isSecret ? "opacity-30 group-hover:text-black group-hover:opacity-70" : "opacity-30 group-hover:text-black group-hover:opacity-70"}`}>FILES IN THE VOID</p>
+                            </div>
+                            <Plus size={50} className="opacity-20 group-hover:opacity-40 transition-all group-hover:text-black" />
                         </div>
                     </div>
 

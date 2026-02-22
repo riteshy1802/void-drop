@@ -1,7 +1,6 @@
 // This contains all the business logic for the uploads ie the files.
 // Contains all the Database operations NO CONTROLLERS! 
 
-
 import prisma from "@/lib/prisma";
 import { UploadType } from "../../../generated/prisma/enums";
 import { MetricsService } from "../metrics/service";
@@ -15,17 +14,12 @@ export const UploadService = {
         s3_key: string;
         mime_type: string;
         expires_at: Date;
-        content_hash?: string;
+        content_hash?: string | null;
         code: string;
       }) {
-        return await prisma.$transaction(async (tx) => {
-          // 1. Create the entry
-          const upload = await tx.upload.create({ data });
-      
-          // 2. Update Telemetry using your MetricsService logic
-          MetricsService.updateMetrics(data.type.toLowerCase(), tx)
-          return upload;
-        });
+        const upload = await prisma.upload.create({ data });
+        await MetricsService.updateMetrics(data.type);
+        return upload;
     },
 
     /**
