@@ -4,6 +4,8 @@
 // Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
+// npx prisma migrate dev --name added_status_field --schema=./prisma/schema.prisma
+
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -38,11 +40,18 @@ enum UploadType {
     UNKNOWN_BINARY  // Unclassified data
 } 
 
+enum UploadStatus{
+    PENDING
+    FAILED
+    COMPLETED
+}
+
 model Upload {
   id           String     @id @default(uuid()) @db.Uuid
   type         UploadType
   name         String
   size         Int
+  status       UploadStatus @default(PENDING)
   code         String     @unique // This will be encrypted by us.
   s3_key       String     @unique
   content_hash String?    // Hashed passphrase for retrieval logic, this is the password the user adds during the privacy
