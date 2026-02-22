@@ -3,8 +3,10 @@ import { Copy, Check, Sparkles, Lock, Unlock } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useState, useEffect } from "react";
 import toast from 'react-hot-toast';
+import { useAppSelector } from "@/store/hooks";
 
-function SuccessState({ onReset, isSecret }: { onReset: () => void, isSecret: boolean }) {
+function SuccessState({ onReset }: { onReset: () => void }) {
+    const isSecret = useAppSelector((state) => state.privacy.isSecret);
     const accentColor = isSecret ? "#FF007A" : "#CCFF00";
     const [copied, setCopied] = useState(false);
     const [copiedLink, setCopiedLink] = useState(false);
@@ -57,7 +59,7 @@ function SuccessState({ onReset, isSecret }: { onReset: () => void, isSecret: bo
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ type: "spring", damping: 20 }}
-            className="bg-black border-4 border-white p-4 sm:p-8 mb-20 relative overflow-hidden"
+            className="bg-black border-4 border-white p-4 sm:p-8 relative overflow-hidden"
             style={{
                 boxShadow: `12px 12px 0px ${accentColor}`
             }}

@@ -1,0 +1,93 @@
+// This contains all the business logic for the uploads ie the files.
+// Contains all the Database operations NO CONTROLLERS! 
+
+
+import prisma from "@/lib/prisma";
+import { UploadType } from "../../../generated/prisma/enums";
+import { MetricsService } from "../metrics/service";
+import { s3Service } from "@/aws/s3";
+
+export const UploadService = {
+    async createUploadRecord(data: {
+        type: UploadType;
+        name: string;
+        size: number;
+        s3_key: string;
+        mime_type: string;
+        expires_at: Date;
+        content_hash?: string;
+        code: string;
+      }) {
+        return await prisma.$transaction(async (tx) => {
+          // 1. Create the entry
+          const upload = await tx.upload.create({ data });
+      
+          // 2. Update Telemetry using your MetricsService logic
+          MetricsService.updateMetrics(data.type.toLowerCase(), tx)
+          return upload;
+        });
+    },
+
+    /**
+        * First code + Encryption = encryption_code which will be your input here.  
+        * Fetches from the Database, using the code which needs to be encrypted first before passing to function
+        * encryptedCode: string
+        * @returns Upload object
+    */
+    async getUploadById(encryptedCode:string) {
+        const upload = await prisma.upload.findUnique({
+            where: { code: encryptedCode },
+            select: {
+                id: true,
+                name: true,
+                size: true,
+                mime_type: true,
+                created_at: true,
+                expires_at: true,
+                s3_key: true,
+                type: true
+            }
+        })
+        if(upload){
+            return upload
+        }
+        return null
+    },
+
+    /**
+        * This function deletes the upload from the database and the s3 bucket  
+        * Reason : Avoid orphans
+    */
+    async deleteUploadById(id:string){
+        const upload = await prisma.upload.findUnique({
+            where:{id:id},
+            select:{s3_key:true, id:true}
+        });
+
+        if(!upload) return {success:false, message:"Upload not found!"};
+
+        try{
+            await prisma.$transaction(async(tx)=>{
+                await tx.upload.delete({
+                    where:{id:id}
+                });
+                await MetricsService.shredDocumentMetricsUpdate(tx);
+            })
+            await s3Service.deleteFile(upload.s3_key);
+            await prisma.upload.delete({
+                where: { id: id }
+            });
+            try {
+                await s3Service.deleteFile(upload.s3_key);
+            } catch (s3Error) {
+                // CRITICAL: The DB record is gone, but the file is still in S3.
+                // In a production app, you'd send this to a "Cleanup Queue" or log it.
+                console.warn(`Orphaned S3 file detected: ${upload.s3_key}. Manual cleanup needed.`);
+            }
+            return { success: true, message: "Shredded successfully" };
+        }catch(error){
+            console.error("Cleanup failed:", error);
+            throw new Error("Failed to shred data properly");
+        }
+    }
+}

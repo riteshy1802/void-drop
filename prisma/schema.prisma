@@ -1,0 +1,81 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UploadType {
+    // --- TEXT & CODE ---
+    RAW_TEXT        // Direct terminal-style textarea input
+    TEXT_FILE       // Standard .txt files
+    SOURCE_CODE     // .py, .js, .java, .sh, .rs, etc.
+    MARKDOWN        // .md, .mdx (Special rendering for docs)
+    
+    // --- DATA & CONFIG ---
+    DATA_STRUCTURE  // .json, .csv, .xml (Structured data)
+    CONFIG_FILE     // .yaml, .toml, .env, .conf (System configs)
+    
+    // --- MEDIA ---
+    IMAGE_RASTER    // .png, .jpg, .webp, .gif
+    IMAGE_VECTOR    // .svg (Rendered as raw code or inline)
+    PDF_DOCUMENT    // .pdf
+    AUDIO_PAYLOAD   // .mp3, .wav, .m4a
+    VIDEO_CLIP      // .mp4, .webm (Small binary video leaks)
+    
+    // --- SYSTEM & COMPRESSED ---
+    ARCHIVED_BLOB   // .zip, .rar, .tar.gz, .7z
+    EXECUTABLE      // .exe, .bin, .dmg (High-risk payloads)
+    DATABASE_SQL    // .sql dumps or migration scripts
+    UNKNOWN_BINARY  // Unclassified data
+} 
+
+model Upload {
+  id           String     @id @default(uuid()) @db.Uuid
+  type         UploadType
+  name         String
+  size         Int
+  code         String     @unique // This will be encrypted by us.
+  s3_key       String     @unique
+  content_hash String?    // Hashed passphrase for retrieval logic, this is the password the user adds during the privacy
+  mime_type    String
+  expires_at   DateTime
+  created_at   DateTime   @default(now())
+}
+
+model SystemTelemetry {
+  id                Int @id @default(1)
+  total_uploads     Int @default(0)
+  total_shreds      Int @default(0)
+  
+  // Text & Code
+  raw_text_count    Int @default(0)
+  text_file_count   Int @default(0)
+  code_count        Int @default(0)
+  markdown_count    Int @default(0)
+  
+  // Data & Config
+  data_struct_count Int @default(0)
+  config_file_count Int @default(0)
+  
+  // Media
+  image_raster_count Int @default(0)
+  image_vector_count Int @default(0)
+  pdf_count          Int @default(0)
+  audio_count        Int @default(0)
+  video_count        Int @default(0)
+  
+  // System
+  archive_count      Int @default(0)
+  executable_count   Int @default(0)
+  sql_count          Int @default(0)
+  unknown_count      Int @default(0)
+}

@@ -23,7 +23,7 @@ export function PayloadViewer({ payload }: { payload: Payload }) {
     };
   
     return (
-      <div className="brutalist-card !bg-black !shadow-[8px_8px_0px_0px_var(--primary)] flex flex-col p-3 lg:p-6">
+      <div className={`brutalist-card !bg-black flex flex-col p-3 lg:p-6 ${payload.isSecret ? '!shadow-[8px_8px_0px_0px_#FF007A]' : '!shadow-[8px_8px_0px_0px_#CCFF00]'}`}>
         <div className="flex items-center justify-between mb-4 border-b-2 border-white/10 pb-4 flex-wrap gap-3">
           <div className="flex items-center gap-3 min-w-0">
             {payload.type === "code" ? <Terminal className="text-lime flex-shrink-0" size={24} /> : <FileText className="text-lime flex-shrink-0" size={24} />}

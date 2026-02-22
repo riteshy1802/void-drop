@@ -4,6 +4,7 @@ import "./globals.css";
 import StoreProvider from "@/components/provider/StoreProvider";
 import { Suspense } from "react";
 import { Loading } from "@/components/loader/Loading";
+import { MainLayout } from "@/components/provider/MainLayout";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -42,9 +43,11 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased overflow-x-hidden`}
       >
         <StoreProvider>
-          <Suspense fallback={<Loading />}>
-            {children}
-          </Suspense>
+          <MainLayout>
+            <Suspense fallback={<Loading />}>
+                {children}
+            </Suspense>
+          </MainLayout>
         </StoreProvider>
       </body>
     </html>

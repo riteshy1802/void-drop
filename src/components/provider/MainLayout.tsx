@@ -1,0 +1,106 @@
+"use client"
+
+import { Brain, Plus, Zap } from "lucide-react";
+import { useState } from "react";
+import HyperSpeedLoader from "../loader/HyperSeepdLoader";
+import { useAppSelector } from "@/store/hooks";
+
+interface MainLayoutProps{
+    children: React.ReactNode
+}
+
+export function MainLayout({children} : MainLayoutProps){
+    const isSecret = useAppSelector((state) => state.privacy.isSecret);
+    const [fileStats, setFileStats] = useState({
+        rawText: 12,
+        sourceArrays: 8,
+        imageBuffers: 15,
+        documentPayloads: 5,
+        archivedBlobs: 3,
+        unknownBinary: 2
+    });
+    const totalFiles = Object.values(fileStats).reduce((a, b) => a + b, 0);
+
+    return (
+        <>
+            {children}
+            {/* Stats Bento Grid */}
+            <div className={`flex flex-col items-center justify-center ${isSecret ? "bg-[#0A0A0A]" : "bg-[#141414]"}`}>
+                <div className="w-full max-w-5xl pt-20 mb-8 px-4">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    {/* Total Files - Large */}
+                    <div className={`col-span-2 md:col-span-2 border-2 p-6 cursor-pointer transition-all group ${isSecret ? "border-[#FF007A] bg-[#0A0101] hover:bg-[#FF007A]" : "border-[#CCFF00] bg-[#0A0101] hover:bg-[#CCFF00]"}`}>
+                        <div className="flex items-center justify-between">
+                        <div>
+                            <p className={`font-mono text-sm mb-1 transition-all ${isSecret ? "opacity-50 group-hover:text-black group-hover:opacity-100" : "opacity-50 group-hover:text-black group-hover:opacity-100"}`}>TOTAL UPLOADS</p>
+                            <h2 className={`text-5xl font-black transition-all ${isSecret ? "text-[#FF007A] group-hover:text-black" : "text-[#CCFF00] group-hover:text-black"}`}>{totalFiles}</h2>
+                            <p className={`font-mono text-xs mt-2 transition-all ${isSecret ? "opacity-30 group-hover:text-black group-hover:opacity-70" : "opacity-30 group-hover:text-black group-hover:opacity-70"}`}>FILES IN THE VOID</p>
+                        </div>
+                        <Plus size={48} className="opacity-20 group-hover:opacity-40 transition-all group-hover:text-black" />
+                        </div>
+                    </div>
+
+                    {/* Raw Text */}
+                    <div className="border-2 border-white bg-[#0A0101] p-4 hover:border-[#CCFF00] hover:bg-[#CCFF00] cursor-pointer transition-all group">
+                        <p className="font-mono text-sm font-bold opacity-50 mb-2 group-hover:text-black group-hover:opacity-100 transition-all">RAW_TEXT_INJECTS</p>
+                        <h3 className="text-3xl font-black group-hover:text-black transition-all">{fileStats.rawText}</h3>
+                        <p className="font-mono text-xs mt-1 opacity-30 group-hover:text-black group-hover:opacity-70 transition-all">Direct text input</p>
+                    </div>
+
+                    {/* Source Arrays */}
+                    <div className="border-2 border-white bg-[#0A0101] p-4 hover:border-[#CCFF00] hover:bg-[#CCFF00] cursor-pointer transition-all group">
+                        <p className="font-mono text-sm font-bold opacity-50 mb-2 group-hover:text-black group-hover:opacity-100 transition-all">SOURCE_ARRAYS</p>
+                        <h3 className="text-3xl font-black group-hover:text-black transition-all">{fileStats.sourceArrays}</h3>
+                        <p className="font-mono text-xs mt-1 opacity-30 group-hover:text-black group-hover:opacity-70 transition-all">.py, .js, .tsx, .sh, etc</p>
+                    </div>
+
+                    {/* Image Buffers */}
+                    <div className="border-2 border-white bg-[#0A0101] p-4 hover:border-[#FF007A] hover:bg-[#FF007A] cursor-pointer transition-all group">
+                        <p className="font-mono text-sm font-bold opacity-50 mb-2 group-hover:text-black group-hover:opacity-100 transition-all">IMAGE_BUFFERS</p>
+                        <h3 className="text-3xl font-black group-hover:text-black transition-all">{fileStats.imageBuffers}</h3>
+                        <p className="font-mono text-xs mt-1 opacity-30 group-hover:text-black group-hover:opacity-70 transition-all">.png, .jpg, .webp, .gif, etc</p>
+                    </div>
+
+                    {/* Document Payloads */}
+                    <div className="border-2 border-white bg-[#0A0101] p-4 hover:border-[#FF007A] hover:bg-[#FF007A] cursor-pointer transition-all group">
+                        <p className="font-mono text-sm font-bold opacity-50 mb-2 group-hover:text-black group-hover:opacity-100 transition-all">DOCUMENT_PAYLOADS</p>
+                        <h3 className="text-3xl font-black group-hover:text-black transition-all">{fileStats.documentPayloads}</h3>
+                        <p className="font-mono text-xs mt-1 opacity-30 group-hover:text-black group-hover:opacity-70 transition-all">.pdf files</p>
+                    </div>
+
+                    {/* Archived Blobs */}
+                    <div className="border-2 border-white bg-[#0A0101] p-4 hover:border-[#CCFF00] hover:bg-[#CCFF00] cursor-pointer transition-all group">
+                        <p className="font-mono text-sm font-bold opacity-50 mb-2 group-hover:text-black group-hover:opacity-100 transition-all">ARCHIVED_BLOBS</p>
+                        <h3 className="text-3xl font-black group-hover:text-black transition-all">{fileStats.archivedBlobs}</h3>
+                        <p className="font-mono text-xs mt-1 opacity-30 group-hover:text-black group-hover:opacity-70 transition-all">.zip, .rar, .tar.gz</p>
+                    </div>
+
+                    {/* Unknown Binary */}
+                    <div className="border-2 border-white bg-[#0A0101] p-4 hover:border-[#FF007A] hover:bg-[#FF007A] cursor-pointer transition-all group">
+                        <p className="font-mono text-sm font-bold opacity-50 mb-2 group-hover:text-black group-hover:opacity-100 transition-all">UNKNOWN_BINARY</p>
+                        <h3 className="text-3xl font-black group-hover:text-black transition-all">{fileStats.unknownBinary}</h3>
+                        <p className="font-mono text-xs mt-1 opacity-30 group-hover:text-black group-hover:opacity-70 transition-all">Unclassified data</p>
+                    </div>
+                    </div>
+                </div>
+                <div className="w-full max-w-5xl flex flex-col items-center justify-center mt-3 mb-4">
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
+                        <div className="pr-0 sm:pr-8">
+                            <HyperSpeedLoader/>
+                        </div>
+                        <h1 className="text-4xl sm:text-6xl font-black tracking-tighter leading-none">
+                            VOID<span className={isSecret ? "text-[#FF007A]" : "text-[#CCFF00]"}>-DROP</span>
+                        </h1>
+                    </div>
+                    {/* Made with Brain */}
+                    <div className="flex items-center justify-center gap-2 mt-6 opacity-50">
+                        <p className="font-mono text-md">MADE WITH</p>
+                        <Brain size={20} className={isSecret ? "text-[#FF007A]" : "text-[#CCFF00]"} />
+                        <p className="font-mono text-md">& VOID</p>
+                        <Zap size={20} className={isSecret ? "text-[#FF007A]" : "text-[#CCFF00]"} />
+                    </div>
+                </div>
+            </div>
+        </>
+    )
+}

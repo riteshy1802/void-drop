@@ -1,5 +1,8 @@
 "use client"
-function TabButton({ active, onClick, icon, label, isSecret }: any) {
+import { useAppSelector } from "@/store/hooks";
+
+function TabButton({ active, onClick, icon, label }: any) {
+    const isSecret = useAppSelector((state) => state.privacy.isSecret);
     return (
         <button
             onClick={onClick}
