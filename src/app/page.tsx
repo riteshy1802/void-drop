@@ -2,16 +2,19 @@
 
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Shield, Zap, FileUp, Type, Eye, EyeOff, ChevronRight, Brain, Plus, X, File } from "lucide-react";
+import { Shield, Zap, FileUp, Type, Eye, EyeOff, ChevronRight, X, File } from "lucide-react";
 import TabButton from "@/components/reusable/TabButton";
 import SuccessState from "@/components/success/SuccessState";
 import { Tooltip } from 'react-tooltip';
 import HyperSpeedLoader from "@/components/loader/HyperSeepdLoader";
-import { Toaster } from 'react-hot-toast';
+import toast, { Toaster } from 'react-hot-toast';
 import { useRouter } from "next/navigation";
 import Character from "@/components/loader/Character";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { toggleSecret } from "@/store/reducer/privacyStore";
+import { useMutation } from "@tanstack/react-query";
+import axios from "axios";
+import { determineUploadType } from "@/lib/fileType";
 
 export default function VoidDrop() {
   const router = useRouter();
@@ -29,18 +32,38 @@ export default function VoidDrop() {
   const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
   const loadingRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  
-  // File statistics tracking
-  const [fileStats, setFileStats] = useState({
-    rawText: 12,
-    sourceArrays: 8,
-    imageBuffers: 15,
-    documentPayloads: 5,
-    archivedBlobs: 3,
-    unknownBinary: 2
-  });
-  
-  const totalFiles = Object.values(fileStats).reduce((a, b) => a + b, 0);
+
+  const {mutate:uploadFile} = useMutation({
+    mutationFn:async(file:File)=>{
+      const { data } = await axios.post("/api/sender", {
+        fileName: file.name,
+        fileSize: file.size,
+        mimeType: file.type,
+        type: determineUploadType(file)
+      });
+
+      const result = data.data;
+
+      const responseOfS3Upload = await axios.put(result.uploadUrl, file, {
+        headers: { "Content-Type": file.type },
+        onUploadProgress: (p) => {
+           // Real-time progress bar works perfectly here!
+           const percent = Math.round((p.loaded * 100) / p.total!);
+           console.log(percent);
+        }
+      });
+      let response;
+      if(responseOfS3Upload.status===200){
+        // update the status in the DB:  
+        response = await axios.put("/api/sender", {
+          id: result.id,
+          fields: ['status'],
+          values: ['COMPLETED']
+        })
+      }
+      return response?.data;
+    }
+  })
 
   useEffect(() => {
     if (isUploading && loadingRef.current) {
@@ -55,14 +78,25 @@ export default function VoidDrop() {
     }
   }, [isUploading]);
 
-  const handleSend = () => {
+  const handleSend = async() => {
     if ((content || uploadedFile) && (!isSecret || password.trim())) {
       setIsSubmitted(false);
       setIsUploading(true);
-      setTimeout(() => {
+      try {
+        if (uploadedFile) {
+          await new Promise((resolve, reject) => {
+            uploadFile(uploadedFile, {
+              onSuccess: resolve,
+              onError: reject
+            });
+          });
+        }
+      } catch (error) {
+        toast.error("Upload failed!");
+      }finally{
         setIsUploading(false);
         setIsSubmitted(true);
-      }, 3000);
+      }
     }
   };
 

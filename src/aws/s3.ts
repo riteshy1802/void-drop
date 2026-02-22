@@ -36,6 +36,23 @@ export const s3Service = {
     },
 
     /**
+     * Gets a signed URL on which we are uploading directly from the frontend to improvise speed
+     * @param key 
+     * @param mimeType 
+     * @param fileSize 
+     * @returns 
+     */
+    async getUploadUrl(key: string, mimeType: string, fileSize: number){
+        const command = new PutObjectCommand({
+            Bucket: process.env.S3_BUCKET_NAME!,
+            Key: key,
+            ContentType: mimeType,
+            ContentLength: fileSize, // If the fileSize differs, S3 wont accept the file.
+        });
+        return getSignedUrl(s3, command, {expiresIn:900});
+    },
+
+    /**
      * Generates a signed url which can be downloaded temporarily within 15 min
      * @param key : string
      * @returns 
@@ -47,6 +64,7 @@ export const s3Service = {
         });
         return getSignedUrl(s3, command, {expiresIn:900});
     },
+
 
     /**
      * Used for the clean up after the expiry date.

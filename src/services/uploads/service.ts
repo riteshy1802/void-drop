@@ -2,7 +2,7 @@
 // Contains all the Database operations NO CONTROLLERS! 
 
 import prisma from "@/lib/prisma";
-import { UploadType } from "../../../generated/prisma/enums";
+import { UploadStatus, UploadType } from "../../../generated/prisma/enums";
 import { MetricsService } from "../metrics/service";
 import { s3Service } from "@/aws/s3";
 
@@ -13,6 +13,7 @@ export const UploadService = {
         size: number;
         s3_key: string;
         mime_type: string;
+        status: UploadStatus;
         expires_at: Date;
         content_hash?: string | null;
         code: string;
@@ -83,5 +84,28 @@ export const UploadService = {
             console.error("Cleanup failed:", error);
             throw new Error("Failed to shred data properly");
         }
+    },
+    /**
+     * Updates the upload record after S3 confirmation and returns specific metadata.
+     * @param id The database ID of the record
+     * @param payload Dynamic object of fields to update (e.g., { status: 'COMPLETED' })
+     */
+    async updateUploadStatus(id: string, payload: any) {
+        return await prisma.upload.update({
+            where: { 
+                id: id 
+            },
+            data: payload,
+            select:{
+                id: true,
+                name: true,
+                size: true,
+                mime_type: true,
+                type: true,
+                status: true,
+                expires_at: true,
+                created_at: true,
+            }
+        });
     }
 }
