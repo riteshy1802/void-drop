@@ -39,6 +39,7 @@ export async function POST(req: Request) {
             message: "Record created successfully",
             data: {
                 id:result.id,
+                code: rawCode,
                 uploadUrl, // The frontend will PUT to this
             }
         });

@@ -7,6 +7,7 @@ import TabButton from "@/components/reusable/TabButton";
 import SuccessState from "@/components/success/SuccessState";
 import { Tooltip } from 'react-tooltip';
 import HyperSpeedLoader from "@/components/loader/HyperSeepdLoader";
+import ProgressBar from "@/components/loader/ProgressBar";
 import toast, { Toaster } from 'react-hot-toast';
 import { useRouter } from "next/navigation";
 import Character from "@/components/loader/Character";
@@ -28,6 +29,8 @@ export default function VoidDrop() {
   const [showPassword, setShowPassword] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [uploadResponse, setUploadResponse] = useState<any>(null);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const MAX_CHARS = 5000;
   const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
   const loadingRef = useRef<HTMLDivElement>(null);
@@ -47,9 +50,8 @@ export default function VoidDrop() {
       const responseOfS3Upload = await axios.put(result.uploadUrl, file, {
         headers: { "Content-Type": file.type },
         onUploadProgress: (p) => {
-           // Real-time progress bar works perfectly here!
            const percent = Math.round((p.loaded * 100) / p.total!);
-           console.log(percent);
+           setUploadProgress(percent);
         }
       });
       let response;
@@ -61,7 +63,17 @@ export default function VoidDrop() {
           values: ['COMPLETED']
         })
       }
-      return response?.data;
+      return {data: {code: result.code, ...response?.data.data}};
+    },
+    onSuccess: (data) => {
+      console.log('Upload result:', data);
+      setUploadResponse(data);
+      setIsUploading(false);
+      setIsSubmitted(true);
+    },
+    onError: () => {
+      toast.error("Upload failed!");
+      setIsUploading(false);
     }
   })
 
@@ -82,20 +94,20 @@ export default function VoidDrop() {
     if ((content || uploadedFile) && (!isSecret || password.trim())) {
       setIsSubmitted(false);
       setIsUploading(true);
-      try {
-        if (uploadedFile) {
-          await new Promise((resolve, reject) => {
-            uploadFile(uploadedFile, {
-              onSuccess: resolve,
-              onError: reject
-            });
-          });
-        }
-      } catch (error) {
-        toast.error("Upload failed!");
-      }finally{
-        setIsUploading(false);
-        setIsSubmitted(true);
+      setUploadProgress(0);
+      
+      let fileToUpload = uploadedFile;
+      
+      // Convert text to file if in text mode
+      if (mode === "text" && content.trim()) {
+        const blob = new Blob([content], { type: "text/plain" });
+        fileToUpload = new (window.File as any)([blob], "raw-text.txt", { 
+            type: "text/plain" 
+        }) as File;
+      }
+      
+      if (fileToUpload) {
+        uploadFile(fileToUpload);
       }
     }
   };
@@ -406,6 +418,7 @@ export default function VoidDrop() {
               className="mt-8 mb-20 flex flex-col items-center justify-center"
             >
               <HyperSpeedLoader />
+              <ProgressBar progress={uploadProgress} />
               <motion.p
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -426,7 +439,16 @@ export default function VoidDrop() {
               animate={{ opacity: 1, y: 0 }}
               className="mt-8"
             >
-              <SuccessState onReset={() => { setIsSubmitted(false); setContent(""); setPassword(""); setUploadedFile(null); }} />
+              <SuccessState 
+                onReset={() => { 
+                  setIsSubmitted(false); 
+                  setContent(""); 
+                  setPassword(""); 
+                  setUploadedFile(null); 
+                  setUploadResponse(null);
+                }} 
+                data={uploadResponse}
+              />
             </motion.div>
           )}
         </AnimatePresence>

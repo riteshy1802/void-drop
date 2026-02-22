@@ -5,16 +5,31 @@ import { useState, useEffect } from "react";
 import toast from 'react-hot-toast';
 import { useAppSelector } from "@/store/hooks";
 
-function SuccessState({ onReset }: { onReset: () => void }) {
+function SuccessState({ onReset, data }: { onReset: () => void; data?: any }) {
     const isSecret = useAppSelector((state) => state.privacy.isSecret);
     const accentColor = isSecret ? "#FF007A" : "#CCFF00";
     const [copied, setCopied] = useState(false);
     const [copiedLink, setCopiedLink] = useState(false);
-    const retrievalCode = "V-8829-ALPHA";
-    const shareLink = "https://void-drop.io/xY92jL";
     
-    // Auto-shred countdown timer
-    const [timeLeft, setTimeLeft] = useState(10798); // 2:59:58
+    const uploadData = data?.data;
+    const retrievalCode = uploadData?.code;
+    
+    if (!retrievalCode) return null;
+    
+    const shareLink = `http://localhost:3000/receive/${retrievalCode}`;
+    const payloadSize = uploadData?.size ? (uploadData.size / 1024).toFixed(2) + ' KB' : "42 KB";
+    const integrity = uploadData?.integrity || "VERIFIED";
+    const security = uploadData?.security ? "ENCRYPTED" : "UNLOCKED";
+    
+    // Calculate time left until expiration
+    const calculateTimeLeft = () => {
+        if (!uploadData?.expires_at) return 10798;
+        const expiresAt = new Date(uploadData.expires_at).getTime();
+        const now = Date.now();
+        return Math.max(0, Math.floor((expiresAt - now) / 1000));
+    };
+    
+    const [timeLeft, setTimeLeft] = useState(calculateTimeLeft());
     
     useEffect(() => {
         const timer = setInterval(() => {
@@ -101,21 +116,21 @@ function SuccessState({ onReset }: { onReset: () => void }) {
                         <div className="bg-zinc-900 border-2 border-white p-3">
                             <div className="flex items-center justify-between mb-1">
                                 <span className="text-xs font-mono opacity-50">Security:</span>
-                                {isSecret ? <Lock size={14} style={{ color: accentColor }} /> : <Unlock size={14} style={{ color: accentColor }} />}
+                                {uploadData?.security ? <Lock size={14} style={{ color: accentColor }} /> : <Unlock size={14} style={{ color: accentColor }} />}
                             </div>
-                            <p className="text-sm font-black" style={{ color: accentColor }}>{isSecret ? "ENCRYPTED" : "UNLOCKED"}</p>
+                            <p className="text-sm font-black" style={{ color: accentColor }}>{security}</p>
                         </div>
                         
                         {/* Payload Size */}
                         <div className="bg-zinc-900 border-2 border-white p-3">
                             <p className="text-xs font-mono opacity-50 mb-1">Payload_Size:</p>
-                            <p className="text-sm font-black" style={{ color: accentColor }}>42 KB</p>
+                            <p className="text-sm font-black" style={{ color: accentColor }}>{payloadSize}</p>
                         </div>
                         
                         {/* Integrity */}
                         <div className="bg-zinc-900 border-2 border-white p-3">
                             <p className="text-xs font-mono opacity-50 mb-1">Integrity:</p>
-                            <p className="text-sm font-black text-green-400">VERIFIED</p>
+                            <p className="text-sm font-black text-green-400">{integrity}</p>
                         </div>
                         
                         {/* Auto Shred Timer */}

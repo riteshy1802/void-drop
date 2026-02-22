@@ -10,6 +10,9 @@ export const determineUploadType = (file: File): UploadType => {
     const mime = file.type.toLowerCase();
     const ext = filename.split('.').pop() || "";
 
+    // --- RAW TEXT (from textarea) ---
+    if (filename === 'raw-text.txt') return UploadType.RAW_TEXT;
+
     // --- 1. MEDIA ---
     if (mime.startsWith('image/')) {
         return ext === 'svg' ? UploadType.IMAGE_VECTOR : UploadType.IMAGE_RASTER;

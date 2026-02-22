@@ -1,0 +1,41 @@
+import { motion } from "framer-motion";
+import { useAppSelector } from "@/store/hooks";
+
+interface ProgressBarProps {
+  progress: number;
+}
+
+const ProgressBar = ({ progress }: ProgressBarProps) => {
+  const isSecret = useAppSelector((state) => state.privacy.isSecret);
+  const accentColor = isSecret ? "#FF007A" : "#CCFF00";
+
+  return (
+    <div className="w-full max-w-md mt-6">
+      <div className="flex justify-between items-center mb-2">
+        <span className="text-xs font-mono font-bold" style={{ color: accentColor }}>TRANSFER_PROGRESS</span>
+        <span className="text-lg font-black font-mono" style={{ color: accentColor }}>{progress}%</span>
+      </div>
+      <div className="relative h-6 bg-zinc-900 border-2 border-white overflow-hidden">
+        <motion.div
+          initial={{ width: 0 }}
+          animate={{ 
+            width: `${progress}%`,
+            boxShadow: `0 0 20px ${accentColor}40`
+          }}
+          transition={{ duration: 0.3, ease: "easeOut" }}
+          className="h-full relative"
+          style={{ backgroundColor: accentColor }}
+        >
+          <motion.div
+            animate={{ opacity: [0.5, 1, 0.5] }}
+            transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
+            className="absolute inset-0"
+            style={{ backgroundColor: accentColor }}
+          />
+        </motion.div>
+      </div>
+    </div>
+  );
+};
+
+export default ProgressBar;
