@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Shield, Zap, FileUp, Type, Eye, EyeOff, ChevronRight, X, File } from "lucide-react";
+import { Shield, Zap, FileUp, Type, Eye, EyeOff, ChevronRight, X, File as FileIcon } from "lucide-react";
 import TabButton from "@/components/reusable/TabButton";
 import SuccessState from "@/components/success/SuccessState";
 import { Tooltip } from 'react-tooltip';
@@ -16,6 +16,7 @@ import { toggleSecret } from "@/store/reducer/privacyStore";
 import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
 import { determineUploadType } from "@/lib/fileType";
+import { encryptFile } from "@/lib/password-encrypt-decrypt";
 
 export default function VoidDrop() {
   const router = useRouter();
@@ -31,18 +32,22 @@ export default function VoidDrop() {
   const [isDragging, setIsDragging] = useState(false);
   const [uploadResponse, setUploadResponse] = useState<any>(null);
   const [uploadProgress, setUploadProgress] = useState(0);
-  const MAX_CHARS = 5000;
-  const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+  const [uploadMessage, setUploadMessage] = useState("UPLOADING");
+  const [isCheckingFile, setIsCheckingFile] = useState(false);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const MAX_CHARS = Number(process.env.NEXT_PUBLIC_MAX_CHARS) || 10000;
+  const MAX_FILE_SIZE = Number(process.env.NEXT_PUBLIC_MAX_FILE_SIZE) || 10485760; // 10MB
   const loadingRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const {mutate:uploadFile} = useMutation({
-    mutationFn:async(file:File)=>{
+    mutationFn:async({file, passwordHash}: {file:File, passwordHash?: string})=>{
       const { data } = await axios.post("/api/sender", {
         fileName: file.name,
         fileSize: file.size,
         mimeType: file.type,
-        type: determineUploadType(file)
+        type: determineUploadType(file),
+        ...(passwordHash && { contentHash: passwordHash })
       });
 
       const result = data.data;
@@ -79,16 +84,34 @@ export default function VoidDrop() {
 
   useEffect(() => {
     if (isUploading && loadingRef.current) {
-      // Blur any active input to close keyboard
       if (document.activeElement instanceof HTMLElement) {
         document.activeElement.blur();
       }
-      // Scroll to loading section
       setTimeout(() => {
         loadingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }, 100);
     }
   }, [isUploading]);
+
+  useEffect(() => {
+    if (!isUploading) {
+      setUploadMessage("UPLOADING");
+      return;
+    }
+    
+    const timer1 = setTimeout(() => {
+      if (isUploading) setUploadMessage(isSecret ? "ENCRYPTING PAYLOAD" : "PROCESSING DATA");
+    }, 10000);
+    
+    const timer2 = setTimeout(() => {
+      if (isUploading) setUploadMessage("ALMOST THERE");
+    }, 20000);
+    
+    return () => {
+      clearTimeout(timer1);
+      clearTimeout(timer2);
+    };
+  }, [isUploading, isSecret]);
 
   const handleSend = async() => {
     if ((content || uploadedFile) && (!isSecret || password.trim())) {
@@ -107,17 +130,42 @@ export default function VoidDrop() {
       }
       
       if (fileToUpload) {
-        uploadFile(fileToUpload);
+        let finalFile = fileToUpload;
+        let passwordHash: string | undefined;
+        
+        // Encrypt if in secret mode
+        if (isSecret && password.trim()) {
+          const encryptedBlob = await encryptFile(fileToUpload, password);
+          finalFile = new File([encryptedBlob], fileToUpload.name, { type: "application/octet-stream" });
+          passwordHash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password)) 
+            .then(hash => Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join(''));
+        }
+        
+        uploadFile({ file: finalFile, passwordHash });
       }
     }
   };
 
-  const handleFileSelect = (file: File) => {
+  const handleFileSelect = async (file: File) => {
     if (file.size > MAX_FILE_SIZE) {
-      alert('File size exceeds 10MB limit');
+      toast.error('File size exceeds 10MB limit');
       return;
     }
+    
+    setIsCheckingFile(true);
+    setFileError(null);
     setUploadedFile(file);
+    
+    try {
+      const text = await file.text();
+      if (!text.trim()) {
+        setFileError('No content in the file found');
+      }
+    } catch (error) {
+      setFileError('Unable to read file content');
+    } finally {
+      setIsCheckingFile(false);
+    }
   };
 
   const handleDrop = (e: React.DragEvent) => {
@@ -216,21 +264,19 @@ export default function VoidDrop() {
                     <textarea
                       value={content}
                       onChange={(e) => {
-                        if (e.target.value.length <= MAX_CHARS) {
-                          setContent(e.target.value);
-                        }
+                        setContent(e.target.value);
+                        e.target.style.height = 'auto';
+                        e.target.style.height = Math.min(e.target.scrollHeight, window.innerHeight * 0.8) + 'px';
                       }}
                       placeholder="ENTER DATA TO BE VOIDED..."
-                      className={`w-full min-h-[16rem] max-h-[70vh] bg-zinc-900 border-2 border-white p-3 sm:p-4 font-mono text-xs sm:text-sm focus:outline-none ${!isSecret ? "focus:border-[#CCFF00]" : "focus:border-[#FF007A]"} transition-colors resize-none overflow-y-auto`}
-                      style={{ height: 'auto' }}
-                      onInput={(e) => {
-                        const target = e.target as HTMLTextAreaElement;
-                        target.style.height = 'auto';
-                        target.style.height = Math.min(target.scrollHeight, window.innerHeight * 0.7) + 'px';
-                      }}
+                      className={`w-full min-h-[25vh] max-h-[50vh] bg-zinc-900 border-2 border-white p-3 sm:p-4 font-mono text-xs sm:text-sm focus:outline-none ${!isSecret ? "focus:border-[#CCFF00]" : "focus:border-[#FF007A]"} transition-colors resize-none overflow-y-auto`}
+                      style={{ height: '25vh' }}
                     />
-                    <div className="absolute bottom-2 right-2 text-xs font-mono opacity-30">
-                      {content.length}/{MAX_CHARS}
+                    <div className="absolute bottom-2 right-2 text-xs font-mono">
+                      <span className={content.length > MAX_CHARS ? (isSecret ? "text-[#FF007A]" : "text-red-500") : "opacity-30"}>
+                        {content.length}
+                      </span>
+                      <span className="opacity-30">/{MAX_CHARS}</span>
                     </div>
                   </div>
                 ) : (
@@ -328,7 +374,7 @@ export default function VoidDrop() {
                             </div>
                           </motion.div>
                         )}
-                        <div className="flex items-start justify-between gap-3 relative z-10">
+                        <div draggable={false} className="flex items-center justify-between gap-3 relative z-10">
                           <div className="flex items-start gap-3 flex-1 min-w-0">
                             <motion.div 
                               whileHover={{ rotate: [0, -5, 5, 0] }}
@@ -337,7 +383,7 @@ export default function VoidDrop() {
                                 isSecret ? "border-[#FF007A] bg-[#FF007A]/10" : "border-[#CCFF00] bg-[#CCFF00]/10"
                               }`}
                             >
-                              <File size={24} className={isSecret ? "text-[#FF007A]" : "text-[#CCFF00]"} />
+                              <FileIcon size={24} className={isSecret ? "text-[#FF007A]" : "text-[#CCFF00]"} />
                             </motion.div>
                             <div className="flex-1 min-w-0">
                               <p className="font-mono font-bold text-sm truncate">{uploadedFile.name}</p>
@@ -345,19 +391,33 @@ export default function VoidDrop() {
                               <p className="font-mono text-[10px] opacity-30 mt-1 uppercase">{uploadedFile.type || 'Unknown type'}</p>
                             </div>
                           </div>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setUploadedFile(null);
-                            }}
-                            className={`p-2 cursor-pointer border-2 transition-all hover:scale-110 hover:rotate-90 ${
-                              isSecret
-                                ? "border-[#FF007A] text-[#FF007A] hover:bg-[#FF007A] hover:text-white"
-                                : "border-[#CCFF00] text-[#CCFF00] hover:bg-[#CCFF00] hover:text-black"
-                            }`}
-                          >
-                            <X size={16} />
-                          </button>
+                          <div className="flex items-center justify-end">
+                            <div className="mr-3">
+                              {isCheckingFile && (
+                                <p className="font-mono text-xs text-yellow-500 mt-1 flex items-center gap-1">
+                                  <span className="animate-spin">⏳</span> Checking content...
+                                </p>
+                              )}
+                              {fileError && (
+                                <p className={`font-mono text-xs mt-1 ${isSecret ? "text-[#FF007A]" : "text-red-500"}`}>
+                                  {fileError}
+                                </p>
+                              )}
+                            </div>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setUploadedFile(null);
+                              }}
+                              className={`p-2 cursor-pointer border-2 transition-all hover:scale-110 hover:rotate-90 ${
+                                isSecret
+                                  ? "border-[#FF007A] text-[#FF007A] hover:bg-[#FF007A] hover:text-white"
+                                  : "border-[#CCFF00] text-[#CCFF00] hover:bg-[#CCFF00] hover:text-black"
+                              }`}
+                            >
+                              <X size={16} />
+                            </button>
+                          </div>
                         </div>
                       </motion.div>
                     )}
@@ -400,7 +460,7 @@ export default function VoidDrop() {
             whileHover={!(isUploading || (isSecret && !password.trim()) || (mode === "file" && !uploadedFile)) ? { scale: 1.02, x: -4, y: -4, boxShadow: '8px 8px 0px #fff' } : {}}
             whileTap={!(isUploading || (isSecret && !password.trim()) || (mode === "file" && !uploadedFile)) ? { scale: 0.98 } : {}}
             onClick={handleSend}
-            disabled={isUploading || (isSecret && !password.trim()) || (mode === "file" && !uploadedFile)}
+            disabled={isUploading || (isSecret && !password.trim()) || (mode === "file" && (!uploadedFile || isCheckingFile || !!fileError)) || (mode === "text" && (!content.trim() || content.length > MAX_CHARS))}
             className={`w-full mt-6 py-3 sm:py-4 cursor-pointer font-black text-lg sm:text-xl flex items-center justify-center gap-3 transition-all ${isSecret ? "bg-[#FF007A] text-white" : "bg-[#CCFF00] text-black"} disabled:opacity-50 disabled:cursor-not-allowed`}
           >
             UPLOAD {mode == 'text' ? "TEXT" : "FILE"} <Zap size={20} className="sm:w-6 sm:h-6" fill="currentColor" />
@@ -424,7 +484,7 @@ export default function VoidDrop() {
                 animate={{ opacity: 1 }}
                 className="mt-8 text-xl sm:text-2xl font-black tracking-tight text-center px-4"
               >
-                <span className={isSecret ? "text-[#FF007A]" : "text-[#CCFF00]"}>UPLOADING</span> TO THE VOID...
+                <span className={isSecret ? "text-[#FF007A]" : "text-[#CCFF00]"}>{uploadMessage}</span> TO THE VOID...
               </motion.p>
               <p className="text-xs font-mono mt-2 opacity-50">Vibes: immaculate ✨</p>
             </motion.div>
