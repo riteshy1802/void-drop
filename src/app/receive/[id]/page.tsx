@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, use } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MetadataSidebar } from "@/components/receive/MetaSidebar";
 import { PayloadViewer } from "@/components/receive/PayloadViewer";
@@ -19,7 +19,8 @@ export type Payload = {
   isSecret: boolean;
 };
 
-export default function DirectLinkPage({ params }: { params: { id: string } }) {
+export default function DirectLinkPage({ params }: { params: Promise<{ id: string }> }) {
+  const unwrappedParams = use(params);
   const router = useRouter();
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [password, setPassword] = useState("");
@@ -36,7 +37,7 @@ export default function DirectLinkPage({ params }: { params: { id: string } }) {
     type: "code",
     name: "shred_logic.py",
     size: "42 KB",
-    isSecret: false,
+    isSecret: true,
     data: `import os
 import hashlib
 from pathlib import Path
@@ -153,7 +154,7 @@ def verify_deletion(path: str) -> bool:
         setIsLoading(false);
       }
     }, 1500);
-  }, [params.id]);
+  }, [unwrappedParams.id]);
 
   const handleDecrypt = (e: React.FormEvent) => {
     e.preventDefault();

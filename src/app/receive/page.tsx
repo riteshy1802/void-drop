@@ -2,9 +2,12 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { ChevronLeft, Download } from "lucide-react";
+import { ChevronLeft, Download, Shield } from "lucide-react";
 import { useRouter } from "next/navigation";
 import LoadingScreenAfterCodeInput from "@/components/loader/LoadingScreenAfterCodeInput";
+// import { useAppDispatch, useAppSelector } from "@/store/hooks";
+// import { toggleSecret } from "@/store/reducer/privacyStore";
+// import { Tooltip } from "react-tooltip";
 
 export type Payload = {
   id: string;
@@ -21,52 +24,13 @@ export default function ReceivePage() {
   const [retrieveCode, setRetrieveCode] = useState("");
   const [isRetrieving, setIsRetrieving] = useState(false);
 
-  const mockPayload: Payload = {
-    id: "v-882-alpha",
-    type: "code",
-    name: "shred_logic.py",
-    size: "42 KB",
-    isSecret: true,
-    data: `import os
-import hashlib
-from pathlib import Path
-
-def shred_payload(path: str, passes: int = 3) -> bool:
-    try:
-        file_path = Path(path)
-        if not file_path.exists():
-            raise FileNotFoundError(f"File not found: {path}")
-
-        file_size = file_path.stat().st_size
-
-        with open(file_path, 'ba+') as f:
-            for pass_num in range(passes):
-                f.seek(0)
-                f.write(os.urandom(file_size))
-                f.flush()
-                os.fsync(f.fileno())
-
-        with open(file_path, 'ba+') as f:
-            f.seek(0)
-            f.write(b'\\x00' * file_size)
-            f.flush()
-            os.fsync(f.fileno())
-
-        file_path.unlink()
-        return True
-
-    except Exception as e:
-        print(f"Error shredding file: {e}")
-        return False
-
-def verify_deletion(path: str) -> bool:
-    return not Path(path).exists()`,
-    expiry: "2026-02-21T18:00:00Z"
-  };
-
   const handleCodeChange = (value: string) => {
     setRetrieveCode(value);
   };
+
+  // const dispatch = useAppDispatch();
+  // const isSecret = useAppSelector((state) => state.privacy.isSecret);
+
 
   const handleRetrieve = (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,7 +42,7 @@ def verify_deletion(path: str) -> bool:
     // Show loader for 1.5 seconds before navigating
     setTimeout(() => {
       router.push(`/receive/${retrieveCode}`);
-    }, 1500);
+    }, 2000);
   };
 
   return (
@@ -107,7 +71,20 @@ def verify_deletion(path: str) -> bool:
             className="bg-black border-4 border-white p-4 sm:p-6 w-full"
             style={{ boxShadow: '8px 8px 0px #CCFF00' }}
           >
-            <h2 className="text-2xl sm:text-3xl font-black syne mb-4 text-[#CCFF00]">RETRIEVE PAYLOAD</h2>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-2xl sm:text-3xl font-black syne text-[#CCFF00]">RETRIEVE PAYLOAD</h2>
+              {/* <button
+                data-tooltip-id="receive-tooltip-privacy-handler" 
+                data-tooltip-content={!isSecret ? "Privacy mode" : "Public Mode"}
+                data-tooltip-place="top"
+                onClick={() => dispatch(toggleSecret())}
+                className={`p-2 border-2 cursor-pointer transition-all ${isSecret ? "border-[#FF007A] text-[#FF007A] shadow-[2px_2px_0px_#FF007A]" : "border-white opacity-50"}`}
+              >
+                  <Shield size={20} />
+              </button>
+              <Tooltip id="receive-tooltip-privacy-handler" /> */}
+
+            </div>
             
             <form onSubmit={handleRetrieve} className="space-y-4">
               <div>

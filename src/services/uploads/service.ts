@@ -5,6 +5,7 @@ import prisma from "@/lib/prisma";
 import { UploadStatus, UploadType } from "../../../generated/prisma/enums";
 import { MetricsService } from "../metrics/service";
 import { s3Service } from "@/aws/s3";
+import { verifyPassword } from "@/lib/en-de-cryption";
 
 export const UploadService = {
     async createUploadRecord(data: {
@@ -39,7 +40,8 @@ export const UploadService = {
                 mime_type: true,
                 created_at: true,
                 expires_at: true,
-                s3_key: true,
+                content_hash:true,
+                // s3_key: true, // dont send this yet.
                 type: true
             }
         })
@@ -47,6 +49,62 @@ export const UploadService = {
             return upload
         }
         return null
+    },
+
+    /**
+     * Used for getting s3 key for the generation of the s3 presigned URL for the download.
+     * @param code 
+     * @returns 
+     */
+    async getS3Key(code:string){
+        const upload = await prisma.upload.findUnique({
+            where:{code:code},
+            select:{s3_key:true, mime_type:true, size:true}
+        })
+        return upload;
+    },
+    
+    /**
+     * Used for verifying it needs a password for the decryption or not.
+     * @param code 
+     * @returns 
+     */
+    async needsPassword(code:string){
+        const upload = await prisma.upload.findUnique({
+            where:{code:code},
+            select:{content_hash:true}
+        });
+        if (!upload) {
+            console.log("Upload not found for code:", code);
+            return {
+                exists: false,
+                isProtected: false
+            };
+        }
+        console.log("Upload found for code:", code, upload);
+        return {
+            exists: true,
+            isProtected: !!upload.content_hash && upload.content_hash.length > 0
+        };
+    },
+
+    /**
+     * Used to validate the password if correct
+     * @param code 
+     * @param password 
+     * @returns 
+     */
+    async isCorrectPassword(code:string, password:string){
+        const upload = await prisma.upload.findUnique({
+            where:{code:code},
+            select:{content_hash:true}
+        });
+        
+        if (!upload?.content_hash) {
+            return false;
+        }
+        
+        return await verifyPassword(password, upload.content_hash);
     },
 
     /**

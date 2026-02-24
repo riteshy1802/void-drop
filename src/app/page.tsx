@@ -35,19 +35,19 @@ export default function VoidDrop() {
   const [uploadMessage, setUploadMessage] = useState("UPLOADING");
   const [isCheckingFile, setIsCheckingFile] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
-  const MAX_CHARS = Number(process.env.NEXT_PUBLIC_MAX_CHARS) || 10000;
-  const MAX_FILE_SIZE = Number(process.env.NEXT_PUBLIC_MAX_FILE_SIZE) || 10485760; // 10MB
+  const MAX_CHARS = Number(process.env.NEXT_PUBLIC_MAX_CHARS);
+  const MAX_FILE_SIZE = Number(process.env.NEXT_PUBLIC_MAX_FILE_SIZE); // 10MB
   const loadingRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const {mutate:uploadFile} = useMutation({
-    mutationFn:async({file, passwordHash}: {file:File, passwordHash?: string})=>{
+    mutationFn:async({file, password}: {file:File, password?: string})=>{
       const { data } = await axios.post("/api/sender", {
         fileName: file.name,
         fileSize: file.size,
         mimeType: file.type,
         type: determineUploadType(file),
-        ...(passwordHash && { contentHash: passwordHash })
+        ...(password && { password })
       });
 
       const result = data.data;
@@ -131,17 +131,14 @@ export default function VoidDrop() {
       
       if (fileToUpload) {
         let finalFile = fileToUpload;
-        let passwordHash: string | undefined;
         
         // Encrypt if in secret mode
         if (isSecret && password.trim()) {
           const encryptedBlob = await encryptFile(fileToUpload, password);
           finalFile = new File([encryptedBlob], fileToUpload.name, { type: "application/octet-stream" });
-          passwordHash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password)) 
-            .then(hash => Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join(''));
         }
         
-        uploadFile({ file: finalFile, passwordHash });
+        uploadFile({ file: finalFile, password: isSecret && password.trim() ? password : undefined });
       }
     }
   };
