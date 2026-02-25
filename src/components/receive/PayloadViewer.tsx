@@ -1,79 +1,454 @@
 "use client"
-import { Payload } from "@/app/receive/[id]/page";
-import { Copy, FileText, HardDriveDownload, Terminal, Check } from "lucide-react";
-import { useState } from "react";
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
-import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
-import toast from 'react-hot-toast';
+import { useState, useEffect } from "react";
+import { Download, Loader2, FileText, Calendar, HardDrive, Copy, Check } from "lucide-react";
 import { useAppSelector } from "@/store/hooks";
+import { CodePreview } from "@/components/preview/Code";
+import { PDFPreview } from "@/components/preview/PDF";
+import { ImagePreview } from "@/components/preview/ImagePreview";
+import AudioVideoPlayer from "@/components/preview/AudioVideo";
+import { JSONViewer } from "@/components/preview/JSON";
+import { MarkdownPreview } from "@/components/preview/Markdown";
+import { CSVPreview } from "@/components/preview/CSV";
+import { DefaultCard } from "@/components/preview/DefaultCard";
+import toast from 'react-hot-toast';
+import { decryptFile } from "@/lib/password-encrypt-decrypt";
 
-export function PayloadViewer({ payload }: { payload: Payload }) {
-    const [copied, setCopied] = useState(false);
-    const isSecret = useAppSelector((state) => state.privacy.isSecret);
-  
-    const handleCopy = () => {
-      navigator.clipboard.writeText(payload.data);
-      setCopied(true);
-      toast.success('RAW CODE COPIED TO CLIPBOARD', {
-        icon: <Check/>,
+interface PayloadData {
+  downloadUrl: string;
+  id: string;
+  name: string;
+  size: number;
+  mime_type: string;
+  created_at: string;
+  expires_at: string;
+  type: string;
+  s3_key: string;
+  status: string;
+}
+
+interface PayloadViewerProps {
+  payload: PayloadData;
+  password?: string;
+}
+
+export function PayloadViewer({ payload, password }: PayloadViewerProps) {
+  const [downloading, setDownloading] = useState(false);
+  const [copying, setCopying] = useState(false);
+  const [content, setContent] = useState<string | null>(null);
+  const [blobUrl, setBlobUrl] = useState<string | null>(null);
+  const isSecret = useAppSelector((state) => state.privacy.isSecret);
+
+  const formatFileSize = (bytes: number) => {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleString();
+  };
+
+  useEffect(() => {
+    const fetchContent = async () => {
+      try {
+        console.log('=== FETCH CONTENT START ===');
+        console.log('Password received:', password);
+        console.log('Password length:', password?.length);
+        console.log('isSecret:', isSecret);
+        
+        const response = await fetch(payload.downloadUrl);
+        let blob = await response.blob();
+        
+        console.log('Fetched blob:', { size: blob.size, type: blob.type });
+        
+        // Decrypt if password is provided
+        if (isSecret && password) {
+          try {
+            console.log('Starting decryption...');
+            blob = await decryptFile(blob, password);
+            console.log('Decryption successful, new blob size:', blob.size);
+            
+            // Detect MIME type from filename if payload.mime_type is generic
+            let mimeType = payload.mime_type;
+            if (mimeType === 'application/octet-stream' || !mimeType) {
+              const ext = payload.name.split('.').pop()?.toLowerCase();
+              const mimeMap: Record<string, string> = {
+                'pdf': 'application/pdf',
+                'png': 'image/png',
+                'jpg': 'image/jpeg',
+                'jpeg': 'image/jpeg',
+                'gif': 'image/gif',
+                'webp': 'image/webp',
+                'svg': 'image/svg+xml',
+                'mp4': 'video/mp4',
+                'webm': 'video/webm',
+                'mp3': 'audio/mpeg',
+                'wav': 'audio/wav',
+                'm4a': 'audio/mp4',
+              };
+              mimeType = ext ? (mimeMap[ext] || mimeType) : mimeType;
+            }
+            
+            // Recreate blob with correct MIME type after decryption
+            blob = new Blob([blob], { type: mimeType });
+            console.log('Blob recreated with MIME type:', mimeType);
+          } catch (decryptError) {
+            console.error('Decryption error:', decryptError);
+            toast.error('Failed to decrypt file');
+            return;
+          }
+        } else {
+          console.log('Skipping decryption - isSecret:', isSecret, 'password:', !!password);
+        }
+        
+        const url = URL.createObjectURL(blob);
+        setBlobUrl(url);
+        console.log('Blob URL created for type:', payload.type);
+
+        if (needsTextContent(payload.type)) {
+          const text = await blob.text();
+          setContent(text);
+        }
+      } catch (error) {
+        console.error('Failed to fetch content:', error);
+        toast.error('Failed to load content');
+      }
+    };
+
+    if (password !== undefined) {
+      fetchContent();
+    }
+
+    return () => {
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+    };
+  }, [payload.downloadUrl, password, isSecret, payload.mime_type, payload.type, payload.name]);
+
+  const needsTextContent = (type: string) => {
+    return [
+      'RAW_TEXT',
+      'TEXT_FILE',
+      'SOURCE_CODE',
+      'MARKDOWN',
+      'DATA_STRUCTURE',
+      'CONFIG_FILE',
+      'DATABASE_SQL'
+    ].includes(type);
+  };
+
+  const canCopy = () => {
+    // Exclude CSV from copyable content
+    if (payload.name.endsWith('.csv')) return false;
+    
+    return [
+      'RAW_TEXT',
+      'TEXT_FILE',
+      'SOURCE_CODE',
+      'MARKDOWN',
+      'DATA_STRUCTURE',
+      'CONFIG_FILE',
+      'DATABASE_SQL'
+    ].includes(payload.type);
+  };
+
+  const handleCopy = async () => {
+    if (!content) return;
+    setCopying(true);
+    try {
+      await navigator.clipboard.writeText(content);
+      toast.success('COPIED TO CLIPBOARD', {
+        icon: <Check />,
         style: {
           boxShadow: isSecret ? '4px 4px 0px #FF007A' : '4px 4px 0px #CCFF00',
         },
       });
-      setTimeout(() => setCopied(false), 2000);
-    };
-  
-    return (
-      <div className={`brutalist-card !bg-black flex flex-col p-3 lg:p-6 ${isSecret ? '!shadow-[8px_8px_0px_0px_#FF007A]' : '!shadow-[8px_8px_0px_0px_#CCFF00]'}`}>
-        <div className="flex items-center justify-between mb-4 border-b-2 border-white/10 pb-4 flex-wrap gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            {payload.type === "code" ? <Terminal className="text-lime flex-shrink-0" size={24} /> : <FileText className="text-lime flex-shrink-0" size={24} />}
-            <h2 className="syne font-bold text-lg sm:text-2xl uppercase tracking-tight break-all">{payload.name}</h2>
+    } catch (error) {
+      toast.error('Failed to copy');
+    } finally {
+      setTimeout(() => setCopying(false), 2000);
+    }
+  };
+
+  const handleDownload = async () => {
+    setDownloading(true);
+    try {
+      const response = await fetch(payload.downloadUrl);
+      let blob = await response.blob();
+      
+      // Decrypt if password is provided
+      if (isSecret && password) {
+        blob = await decryptFile(blob, password);
+        
+        // Detect MIME type from filename
+        let mimeType = payload.mime_type;
+        if (mimeType === 'application/octet-stream' || !mimeType) {
+          const ext = payload.name.split('.').pop()?.toLowerCase();
+          const mimeMap: Record<string, string> = {
+            'pdf': 'application/pdf',
+            'png': 'image/png',
+            'jpg': 'image/jpeg',
+            'jpeg': 'image/jpeg',
+            'gif': 'image/gif',
+            'webp': 'image/webp',
+            'svg': 'image/svg+xml',
+            'mp4': 'video/mp4',
+            'webm': 'video/webm',
+            'mp3': 'audio/mpeg',
+            'wav': 'audio/wav',
+            'm4a': 'audio/mp4',
+          };
+          mimeType = ext ? (mimeMap[ext] || mimeType) : mimeType;
+        }
+        
+        // Recreate blob with correct MIME type after decryption
+        blob = new Blob([blob], { type: mimeType });
+      }
+      
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = payload.name;
+      link.click();
+      URL.revokeObjectURL(url);
+      
+      toast.success('DOWNLOAD COMPLETE', {
+        icon: <Check />,
+        style: {
+          boxShadow: isSecret ? '4px 4px 0px #FF007A' : '4px 4px 0px #CCFF00',
+        },
+      });
+    } catch (error) {
+      console.error('Download failed:', error);
+      toast.error('Download failed');
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  const renderPreview = () => {
+    if (!blobUrl && !content) {
+      return (
+        <div className="flex flex-col items-center justify-center h-64 gap-4">
+          <Loader2 className="animate-spin text-lime" size={48} />
+          <p className="font-mono text-sm text-zinc-400">GENERATING PREVIEW...</p>
+        </div>
+      );
+    }
+
+    console.log('=== RENDER PREVIEW ===');
+    console.log('payload.type:', payload.type);
+    console.log('blobUrl:', blobUrl);
+
+    // Detect type from filename if needed
+    let fileType = payload.type;
+    if (fileType === 'UNKNOWN_BINARY' || !fileType) {
+      const ext = payload.name.split('.').pop()?.toLowerCase();
+      const typeMap: Record<string, string> = {
+        'pdf': 'PDF_DOCUMENT',
+        'png': 'IMAGE_RASTER',
+        'jpg': 'IMAGE_RASTER',
+        'jpeg': 'IMAGE_RASTER',
+        'gif': 'IMAGE_RASTER',
+        'webp': 'IMAGE_RASTER',
+        'svg': 'IMAGE_VECTOR',
+        'mp4': 'VIDEO_CLIP',
+        'webm': 'VIDEO_CLIP',
+        'mp3': 'AUDIO_PAYLOAD',
+        'wav': 'AUDIO_PAYLOAD',
+        'm4a': 'AUDIO_PAYLOAD',
+        'json': 'DATA_STRUCTURE',
+        'csv': 'DATA_STRUCTURE',
+        'xml': 'DATA_STRUCTURE',
+        'md': 'MARKDOWN',
+        'mdx': 'MARKDOWN',
+        'yaml': 'CONFIG_FILE',
+        'yml': 'CONFIG_FILE',
+        'toml': 'CONFIG_FILE',
+        'env': 'CONFIG_FILE',
+        'conf': 'CONFIG_FILE',
+        'txt': 'TEXT_FILE',
+        'py': 'SOURCE_CODE',
+        'js': 'SOURCE_CODE',
+        'ts': 'SOURCE_CODE',
+        'tsx': 'SOURCE_CODE',
+        'jsx': 'SOURCE_CODE',
+        'java': 'SOURCE_CODE',
+        'sh': 'SOURCE_CODE',
+        'rs': 'SOURCE_CODE',
+        'sql': 'DATABASE_SQL',
+        'zip': 'ARCHIVED_BLOB',
+        'rar': 'ARCHIVED_BLOB',
+        'tar': 'ARCHIVED_BLOB',
+        'gz': 'ARCHIVED_BLOB',
+        '7z': 'ARCHIVED_BLOB',
+      };
+      fileType = ext ? (typeMap[ext] || fileType) : fileType;
+      console.log('Detected file type from extension:', fileType);
+    }
+
+    console.log('Final fileType for switch:', fileType);
+
+    switch (fileType) {
+      case 'RAW_TEXT':
+      case 'TEXT_FILE':
+      case 'SOURCE_CODE':
+        if (!content) {
+          return (
+            <div className="flex flex-col items-center justify-center h-64 gap-4">
+              <Loader2 className="animate-spin text-lime" size={48} />
+              <p className="font-mono text-sm text-zinc-400">LOADING CONTENT...</p>
+            </div>
+          );
+        }
+        return <CodePreview filename={payload.name} code={content} />;
+      
+      case 'PDF_DOCUMENT':
+        return blobUrl ? <PDFPreview fileUrl={blobUrl} /> : null;
+      
+      case 'IMAGE_RASTER':
+      case 'IMAGE_VECTOR':
+        return blobUrl ? <ImagePreview src={blobUrl} filename={payload.name} type={fileType as any} /> : null;
+      
+      case 'AUDIO_PAYLOAD':
+        console.log('=== AUDIO RENDERING ===');
+        console.log('blobUrl:', blobUrl);
+        console.log('filename:', payload.name);
+        if (!blobUrl) {
+          console.log('No blobUrl available for audio');
+          return (
+            <div className="flex flex-col items-center justify-center h-64 gap-4">
+              <Loader2 className="animate-spin text-lime" size={48} />
+              <p className="font-mono text-sm text-zinc-400">LOADING AUDIO...</p>
+            </div>
+          );
+        }
+        console.log('Rendering AudioVideoPlayer for AUDIO');
+        return <AudioVideoPlayer src={blobUrl} type="AUDIO" filename={payload.name} />;
+      
+      case 'VIDEO_CLIP':
+        console.log('Rendering AudioVideoPlayer for VIDEO');
+        return blobUrl ? <AudioVideoPlayer src={blobUrl} type="VIDEO" filename={payload.name} /> : null;
+      
+      case 'DATA_STRUCTURE':
+        if (!content) {
+          return (
+            <div className="flex flex-col items-center justify-center h-64 gap-4">
+              <Loader2 className="animate-spin text-lime" size={48} />
+              <p className="font-mono text-sm text-zinc-400">PARSING DATA...</p>
+            </div>
+          );
+        }
+        if (payload.name.endsWith('.json')) {
+          try {
+            const jsonData = JSON.parse(content);
+            return <JSONViewer data={jsonData} filename={payload.name} />;
+          } catch {
+            return <CodePreview filename={payload.name} code={content} />;
+          }
+        }
+        if (payload.name.endsWith('.csv')) {
+          return <CSVPreview content={content} filename={payload.name} />;
+        }
+        return <CodePreview filename={payload.name} code={content} />;
+      
+      case 'CONFIG_FILE':
+      case 'DATABASE_SQL':
+        if (!content) {
+          return (
+            <div className="flex flex-col items-center justify-center h-64 gap-4">
+              <Loader2 className="animate-spin text-lime" size={48} />
+              <p className="font-mono text-sm text-zinc-400">LOADING CONTENT...</p>
+            </div>
+          );
+        }
+        return <CodePreview filename={payload.name} code={content} />;
+      
+      case 'MARKDOWN':
+        if (!content) {
+          return (
+            <div className="flex flex-col items-center justify-center h-64 gap-4">
+              <Loader2 className="animate-spin text-lime" size={48} />
+              <p className="font-mono text-sm text-zinc-400">RENDERING MARKDOWN...</p>
+            </div>
+          );
+        }
+        return <MarkdownPreview content={content} />;
+      
+      case 'ARCHIVED_BLOB':
+      case 'EXECUTABLE':
+      case 'UNKNOWN_BINARY':
+      default:
+        return (
+          <div className="flex flex-col items-center justify-center gap-4">
+            <p className="font-mono text-sm text-zinc-400 mb-4">NO PREVIEW AVAILABLE</p>
+            <DefaultCard src={payload.downloadUrl} filename={payload.name} />
           </div>
-          {payload.type === "code" && (
+        );
+    }
+  };
+
+  const maxHeight = ['PDF', 'IMAGE_RASTER', 'IMAGE_VECTOR'].includes(payload.type) ? 'max-h-none' : 'max-h-[110vh]';
+
+  return (
+    <div className={`brutalist-card !bg-black flex flex-col p-3 lg:p-6 w-full ${isSecret ? '!shadow-[8px_8px_0px_0px_#FF007A]' : '!shadow-[8px_8px_0px_0px_#CCFF00]'}`}>
+      <div className="flex items-center justify-between mb-4 border-b-2 border-white/10 pb-4 flex-wrap gap-3">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <FileText className="text-lime flex-shrink-0" size={24} />
+          <div className="flex flex-col min-w-0">
+            <h2 className="syne font-bold text-lg sm:text-2xl uppercase tracking-tight break-all">{payload.name}</h2>
+            <div className="flex gap-4 text-xs text-zinc-500 mt-1 flex-wrap">
+              <span className="flex items-center gap-1"><HardDrive size={12} />{formatFileSize(payload.size)}</span>
+              <span className="flex items-center gap-1"><Calendar size={12} />{formatDate(payload.created_at)}</span>
+              <span className="uppercase">{(() => {
+                let mimeType = payload.mime_type;
+                if (mimeType === 'application/octet-stream' || !mimeType) {
+                  const ext = payload.name.split('.').pop()?.toLowerCase();
+                  const mimeMap: Record<string, string> = {
+                    'pdf': 'application/pdf',
+                    'png': 'image/png',
+                    'jpg': 'image/jpeg',
+                    'jpeg': 'image/jpeg',
+                    'gif': 'image/gif',
+                    'webp': 'image/webp',
+                    'svg': 'image/svg+xml',
+                    'mp4': 'video/mp4',
+                    'webm': 'video/webm',
+                    'mp3': 'audio/mpeg',
+                    'wav': 'audio/wav',
+                    'm4a': 'audio/mp4',
+                  };
+                  mimeType = ext ? (mimeMap[ext] || mimeType) : mimeType;
+                }
+                return mimeType;
+              })()}</span>
+            </div>
+          </div>
+        </div>
+        <div className="flex gap-2">
+          {canCopy() && (
             <button 
               onClick={handleCopy}
-              className="bg-white text-black text-xs font-bold px-3 sm:px-4 py-1.5 sm:py-2 hover:bg-lime transition-all flex items-center gap-2 cursor-pointer"
+              disabled={copying || !content}
+              className={`bg-white text-black text-xs font-bold px-3 sm:px-4 py-1.5 sm:py-2 hover:bg-lime transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
             >
-              <Copy size={14} /> {copied ? "COPIED" : "COPY RAW"}
+              {copying ? <Check size={14} /> : <Copy size={14} />}
+              {copying ? "COPIED" : "COPY"}
             </button>
           )}
-        </div>
-  
-        <div className="flex-grow overflow-auto">
-          {payload.type === "code" ? (
-            <div className="rounded-none border-2 border-white/20 overflow-x-auto">
-              <SyntaxHighlighter
-                language="python"
-                style={vscDarkPlus}
-                customStyle={{
-                  margin: 0,
-                  padding: '0.75rem',
-                  fontSize: '13px',
-                  fontFamily: 'JetBrains Mono',
-                  background: '#0a0a0a',
-                  lineHeight: '1.6'
-                }}
-                wrapLongLines={false}
-              >
-                {payload.data}
-              </SyntaxHighlighter>
-            </div>
-          ) : payload.type === "pdf" ? (
-            <iframe 
-              src={`${payload.data}#toolbar=0`} 
-              className="w-full h-[500px] border-2 border-white/20"
-            />
-          ) : (
-            <div className="py-20 flex flex-col items-center justify-center border-2 border-dashed border-white/20">
-              <HardDriveDownload size={80} className="text-lime mb-6 animate-bounce" />
-              <button className="bg-white text-black px-10 py-4 font-black syne text-lg hover:bg-lime hover:shadow-[4px_4px_0px_0px_white] transition-all cursor-pointer">
-                SAVE PAYLOAD TO DISK
-              </button>
-            </div>
-          )}
+          <button 
+            onClick={handleDownload}
+            disabled={downloading}
+            className={`bg-white text-black text-xs font-bold px-3 sm:px-4 py-1.5 sm:py-2 hover:bg-lime transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
+          >
+            {downloading ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+            {downloading ? "DOWNLOADING..." : "DOWNLOAD"}
+          </button>
         </div>
       </div>
-    );
-  }
-  
+
+      <div className={`flex-grow overflow-auto ${maxHeight}`}>
+        {renderPreview()}
+      </div>
+    </div>
+  );
+}

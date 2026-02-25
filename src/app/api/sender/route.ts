@@ -4,12 +4,16 @@ import { s3Service } from "@/aws/s3";
 import { UploadService } from "@/services/uploads/service";
 import { encryptCode, generatePerfectlySecureCode, hashPassword } from "@/lib/en-de-cryption";
 import { UploadStatus } from "../../../../generated/prisma/enums";
+import { detectFileType } from "@/lib/detectFileType";
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
     try {
         const { fileName, fileSize, mimeType, type, password } = await req.json();
+
+        // Detect proper file type from filename and MIME type
+        const detectedType = detectFileType(fileName, mimeType);
 
         // 1. Generate Metadata & Keys
         const rawCode = generatePerfectlySecureCode();
@@ -23,7 +27,7 @@ export async function POST(req: Request) {
         // 3. Create the DB record as "PENDING" or "ACTIVE"
         // We save the record now so the link exists once the upload finishes
         const result = await UploadService.createUploadRecord({
-            type,
+            type: detectedType,
             name: fileName,
             size: fileSize,
             s3_key: s3Key,

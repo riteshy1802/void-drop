@@ -9,15 +9,22 @@ import { useAppSelector } from "@/store/hooks";
 
 export function MetadataSidebar({ payload }: { payload: Payload }) {
     const router = useRouter();
-    const [timeLeft, setTimeLeft] = useState(10798);
+    const [timeLeft, setTimeLeft] = useState(0);
     const isSecret = useAppSelector((state) => state.privacy.isSecret);
   
     useEffect(() => {
-      const timer = setInterval(() => {
-        setTimeLeft(prev => prev > 0 ? prev - 1 : 0);
-      }, 1000);
+      const calculateTimeLeft = () => {
+        const expiresAt = new Date(payload.expires_at).getTime();
+        const now = Date.now();
+        const diff = Math.max(0, Math.floor((expiresAt - now) / 1000));
+        setTimeLeft(diff);
+      };
+
+      calculateTimeLeft();
+      const timer = setInterval(calculateTimeLeft, 1000);
+      
       return () => clearInterval(timer);
-    }, []);
+    }, [payload.expires_at]);
     
     const formatTime = (seconds: number) => {
       const h = Math.floor(seconds / 3600);
@@ -35,15 +42,15 @@ export function MetadataSidebar({ payload }: { payload: Payload }) {
             <div className="bg-zinc-900 border-2 border-white p-3">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-xs font-mono opacity-50">Security:</span>
-                {payload.isSecret ? <Lock size={14} className={isSecret ? 'text-[#FF007A]' : 'text-[#CCFF00]'} /> : <Unlock size={14} className={isSecret ? 'text-[#FF007A]' : 'text-[#CCFF00]'} />}
+                {isSecret ? <Lock size={14} className={isSecret ? 'text-[#FF007A]' : 'text-[#CCFF00]'} /> : <Unlock size={14} className={isSecret ? 'text-[#FF007A]' : 'text-[#CCFF00]'} />}
               </div>
-              <p className={`text-sm font-black ${isSecret ? 'text-[#FF007A]' : 'text-[#CCFF00]'}`}>{payload.isSecret ? "ENCRYPTED" : "UNLOCKED"}</p>
+              <p className={`text-sm font-black ${isSecret ? 'text-[#FF007A]' : 'text-[#CCFF00]'}`}>{isSecret ? "ENCRYPTED" : "UNLOCKED"}</p>
             </div>
             
             {/* Payload Size */}
             <div className="bg-zinc-900 border-2 border-white p-3">
               <p className="text-xs font-mono opacity-50 mb-1">Payload_Size:</p>
-              <p className={`text-sm font-black ${isSecret ? 'text-[#FF007A]' : 'text-[#CCFF00]'}`}>{formatSize(Number(payload.size))}</p>
+              <p className={`text-sm font-black ${isSecret ? 'text-[#FF007A]' : 'text-[#CCFF00]'}`}>{formatSize(payload.size)}</p>
             </div>
             
             {/* Integrity */}

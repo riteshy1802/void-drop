@@ -59,7 +59,17 @@ export const UploadService = {
     async getS3Key(code:string){
         const upload = await prisma.upload.findUnique({
             where:{code:code},
-            select:{s3_key:true, mime_type:true, size:true}
+            select:{
+                id: true,
+                name: true,
+                size: true,
+                mime_type: true,
+                created_at: true,
+                expires_at: true,
+                type: true,
+                s3_key: true,
+                status: true,
+            }
         })
         return upload;
     },
@@ -72,19 +82,21 @@ export const UploadService = {
     async needsPassword(code:string){
         const upload = await prisma.upload.findUnique({
             where:{code:code},
-            select:{content_hash:true}
+            select:{content_hash:true, status:true}
         });
         if (!upload) {
             console.log("Upload not found for code:", code);
             return {
                 exists: false,
-                isProtected: false
+                isProtected: false,
+                status: null
             };
         }
         console.log("Upload found for code:", code, upload);
         return {
             exists: true,
-            isProtected: !!upload.content_hash && upload.content_hash.length > 0
+            isProtected: !!upload.content_hash && upload.content_hash.length > 0,
+            status: upload.status
         };
     },
 

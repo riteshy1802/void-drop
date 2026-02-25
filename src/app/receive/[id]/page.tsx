@@ -8,20 +8,31 @@ import { ChevronLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Loading } from "@/components/loader/Loading";
 import LoadingScreenAfterCodeInput from "@/components/loader/LoadingScreenAfterCodeInput";
-import { Toaster } from 'react-hot-toast';
+import { Toaster, toast } from 'react-hot-toast';
 import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setSecret } from "@/store/reducer/privacyStore";
 
+import { decryptFile } from "@/lib/password-encrypt-decrypt";
+// import { CodePreview } from "@/components/preview/Code";
+// import { CSVPreview } from "@/components/preview/CSV";
+// import { MarkdownPreview } from "@/components/preview/Markdown";
+// import { ImagePreview } from "@/components/preview/ImagePreview";
+// import { PDFPreview } from "@/components/preview/PDF";
+// import { DefaultCard } from "@/components/preview/DefaultCard";
+
 export type Payload = {
+  downloadUrl: string;
   id: string;
-  type: "text" | "code" | "pdf" | "file";
   name: string;
-  size: string;
-  data: string;
-  expiry: string;
-  isSecret: boolean;
+  size: number;
+  mime_type: string;
+  created_at: string;
+  expires_at: string;
+  type: string;
+  s3_key: string;
+  status: string;
 };
 
 export default function DirectLinkPage({ params }: { params: Promise<{ id: string }> }) {
@@ -35,6 +46,11 @@ export default function DirectLinkPage({ params }: { params: Promise<{ id: strin
   const [payload, setPayload] = useState<Payload | null>(null);
   const [passwordError, setPasswordError] = useState("");
   const [extractionStartTime, setExtractionStartTime] = useState(Date.now());
+  const [downloadProgress, setDownloadProgress] = useState(0);
+  const [s3PresignedUrl, setS3PresignedUrl] = useState<string | null>(null);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [decryptedBlob, setDecryptedBlob] = useState<Blob | null>(null);
+  const [hasVerified, setHasVerified] = useState(false);
   const isSecret = useAppSelector((state) => state.privacy.isSecret);
 
 
@@ -50,128 +66,87 @@ export default function DirectLinkPage({ params }: { params: Promise<{ id: strin
         dispatch(setSecret(true));
         setShowPasswordModal(true);
       } else {
-        setPayload(mockPayload);
+        setIsExtracting(true);
+        setExtractionStartTime(Date.now());
+        getS3Url('');
       }
     }
   });
-  
-  const CORRECT_PASSWORD = "admin";
 
-  const mockPayload: Payload = {
-    id: "v-882-alpha",
-    type: "code",
-    name: "shred_logic.py",
-    size: "42 KB",
-    isSecret: true,
-    data: `import os
-import hashlib
-from pathlib import Path
-
-def shred_payload(path: str, passes: int = 3) -> bool:
-    try:
-        file_path = Path(path)
-        if not file_path.exists():
-            raise FileNotFoundError(f"File not found: {path}")
-
-        file_size = file_path.stat().st_size
-
-        with open(file_path, 'ba+') as f:
-            for pass_num in range(passes):
-                f.seek(0)
-                f.write(os.urandom(file_size))
-                f.flush()
-                os.fsync(f.fileno())
-
-        with open(file_path, 'ba+') as f:
-            f.seek(0)
-            f.write(b'\\x00' * file_size)
-            f.flush()
-            os.fsync(f.fileno())
-
-        file_path.unlink()
-        return True
-
-    except Exception as e:
-        print(f"Error shredding file: {e}")
-        return False
-
-def verify_deletion(path: str) -> bool:
-    return not Path(path).exists()
-   
-def shred_payload(path: str, passes: int = 3) -> bool:
-    try:
-        file_path = Path(path)
-        if not file_path.exists():
-            raise FileNotFoundError(f"File not found: {path}")
-
-        file_size = file_path.stat().st_size
-
-        with open(file_path, 'ba+') as f:
-            for pass_num in range(passes):
-                f.seek(0)
-                f.write(os.urandom(file_size))
-                f.flush()
-                os.fsync(f.fileno())
-
-        with open(file_path, 'ba+') as f:
-            f.seek(0)
-            f.write(b'\\x00' * file_size)
-            f.flush()
-            os.fsync(f.fileno())
-
-        file_path.unlink()
-        return True
-
-    except Exception as e:
-        print(f"Error shredding file: {e}")
-        return False
-
-def verify_deletion(path: str) -> bool:
-    return not Path(path).exists()
-import os
-import hashlib
-from pathlib import Path
-
-def shred_payload(path: str, passes: int = 3) -> bool:
-    try:
-        file_path = Path(path)
-        if not file_path.exists():
-            raise FileNotFoundError(f"File not found: {path}")
-
-        file_size = file_path.stat().st_size
-
-        with open(file_path, 'ba+') as f:
-            for pass_num in range(passes):
-                f.seek(0)
-                f.write(os.urandom(file_size))
-                f.flush()
-                os.fsync(f.fileno())
-
-        with open(file_path, 'ba+') as f:
-            f.seek(0)
-            f.write(b'\x00' * file_size)
-            f.flush()
-            os.fsync(f.fileno())
-
-        file_path.unlink()
-        return True
-
-    except Exception as e:
-        print(f"Error shredding file: {e}")
-        return False
-
-def verify_deletion(path: str) -> bool:
-    return not Path(path).exists()`,
-    expiry: "2026-02-21T18:00:00Z"
-  };
+  const {mutate:getS3Url} = useMutation({
+    mutationKey:['get-s3-url', unwrappedParams.id],
+    mutationFn:async(pwd: string)=>{
+        const formData = new FormData();
+        formData.append('password', pwd);
+        const {data} = await axios.post(`/api/receiver/${unwrappedParams.id}`, formData);
+        return data;
+    },
+    onSuccess:(data)=>{
+        setDownloadProgress(50);
+        if (data.data) {
+          setPayload(data.data);
+          setS3PresignedUrl(data.data.downloadUrl);
+        }
+    },
+    onError:(error: any)=>{
+        setIsExtracting(false);
+        const message = error.response?.data?.message || "Failed to retrieve file";
+        toast.error(message);
+    }
+  });
 
   useEffect(() => {
-    dispatch(setSecret(false));
-    setIsVerifying(true);
-    setTimeout(() => {
-      checkStep();
-    }, 1500);
-  }, [unwrappedParams.id]);
+    if (s3PresignedUrl) {
+      downloadFile();
+    }
+  }, [s3PresignedUrl]);
+
+  const {mutate:downloadFile} = useMutation({
+    mutationKey:['download-file'],
+    mutationFn:async()=>{
+        if (!s3PresignedUrl) throw new Error('No presigned URL available');
+        setDownloadProgress(60);
+        const {data} = await axios.get(s3PresignedUrl, {
+          responseType: 'blob',
+          onDownloadProgress: (progressEvent) => {
+            const percentCompleted = progressEvent.total 
+              ? Math.round((progressEvent.loaded * 100) / progressEvent.total)
+              : 0;
+            setDownloadProgress(60 + (percentCompleted * 0.15));
+          }
+        });
+        return data;
+    },
+    onSuccess:async(blob)=>{
+        if (isSecret && currentPassword) {
+          setDownloadProgress(75);
+          try {
+            const decryptedBlob = await decryptFile(blob, currentPassword);
+            setDecryptedBlob(decryptedBlob);
+            setDownloadProgress(100);
+            setTimeout(() => setIsExtracting(false), 500);
+          } catch (error) {
+            setIsExtracting(false);
+            toast.error('Decryption failed. Invalid password.');
+          }
+        } else {
+          setDownloadProgress(100);
+          setTimeout(() => setIsExtracting(false), 500);
+        }
+    }
+  });
+  
+
+useEffect(() => {
+    if (!hasVerified) {
+      dispatch(setSecret(false));
+      setIsVerifying(true);
+      setTimeout(() => {
+        checkStep();
+        setHasVerified(true);
+      }, 1500);
+    }
+  }, [unwrappedParams.id, hasVerified]);
 
   useEffect(() => {
     if (showPasswordModal) {
@@ -193,18 +168,9 @@ def verify_deletion(path: str) -> bool:
     setIsExtracting(true);
     setExtractionStartTime(Date.now());
     setShowPasswordModal(false);
+    setCurrentPassword(password);
 
-    setTimeout(() => {
-      if (password !== CORRECT_PASSWORD) {
-        setPasswordError("INCORRECT PASSWORD");
-        setPassword("");
-        setIsExtracting(false);
-        setShowPasswordModal(true);
-      } else {
-        setPayload(mockPayload);
-        setIsExtracting(false);
-      }
-    }, 3000);
+    getS3Url(password);
   };
 
   return (
@@ -315,10 +281,62 @@ def verify_deletion(path: str) -> bool:
           >
             <LoadingScreenAfterCodeInput 
               startTime={extractionStartTime}
+              externalProgress={downloadProgress}
+              isProtected={isSecret}
             />
           </motion.div>
         )}
       </AnimatePresence>
+      <div className="w-full">
+      {/* <CodePreview filename="hello.tsx" code={`export default function Home() {
+  return (
+    <div>
+      <h1>Hello World</h1>
+    </div>
+  );
+}`}/>
+      <CSVPreview
+        content={`
+id,name,email,amount,status,joined_date,notes
+1,Homer Simpson,homer@springfield.com,1200.50,active,2024-01-15,"Enjoys donuts, sector 7G"
+2,Seymour Skinner,a@b.c,4500.00,on_leave,2023-11-20,"Strict, lives with mother"
+3,Bart Simpson,bart@spring.field,-50.25,suspended,2024-02-10,
+4,"Burns, Montgomery",hi@bye.cya,999999.99,active,1900-05-01,"Excellent! (Uses ""quotes"" in notes)"
+5,Lisa Simpson,lisa@jazz.org,0.00,active,2024-02-15,"Plays Saxophone, 🎷"
+6,Waylon Smithers,ok@hey.bye,3200.00,,2021-08-17,"Loyal assistant"  
+        `}
+        filename="employees.csv"
+      />
+      <MarkdownPreview
+        content={`# Void Transmission 01
+
+This is a **secure markdown** payload.
+
+### System Specs
+| Module | Status | Latency |
+| :--- | :--- | :--- |
+| Encryption | Active | 0.2ms |
+| S3 Bridge | Linked | 45ms |
+
+### Deployment Script
+\`\`\`bash
+# Shred the temporary logs
+rm -rf ./tmp/*.log
+echo "Void cleared."
+\`\`\`
+
+- [x] Data Encrypted
+- [ ] Retrieval Confirmed
+          `}
+      />
+      <ImagePreview
+        src="https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?auto=format&fit=crop&w=1000&q=80" 
+        filename="developer_setup.webp" 
+        type="IMAGE_RASTER" 
+      />
+      <PDFPreview fileUrl={"https://conasems-ava-prod.s3.sa-east-1.amazonaws.com/aulas/ava/dummy-1641923583.pdf"}/>
+      <DefaultCard filename="Hello.txt" src="https://conasems-ava-prod.s3.sa-east-1.amazonaws.com/aulas/ava/dummy-1641923583.pdf" /> */}
+      </div>
 
       <div className="w-full max-w-[95%] lg:max-w-[80%] z-10">
         {/* Payload Display */}
@@ -329,9 +347,9 @@ def verify_deletion(path: str) -> bool:
               animate={{ opacity: 1, y: 0 }}
               className="flex flex-col lg:flex-row gap-6 items-start"
             >
-              {/* LEFT SIDE */}
               <div className="w-full lg:flex-1 min-w-0">
-                <PayloadViewer payload={payload} />
+                {/* {console.log('Rendering with currentPassword:', currentPassword, 'length:', currentPassword?.length)} */}
+                <PayloadViewer payload={payload} password={currentPassword} />
               </div>
 
               {/* RIGHT SIDE (STICKY) */}
@@ -341,7 +359,6 @@ def verify_deletion(path: str) -> bool:
             </motion.div>
           )}
         </AnimatePresence>
-
       </div>
       
       <Toaster
@@ -356,6 +373,7 @@ def verify_deletion(path: str) -> bool:
             padding: '16px 24px',
             fontFamily: 'JetBrains Mono, monospace',
             fontWeight: 'bold',
+            minWidth: '300px',
             boxShadow: isSecret ? '4px 4px 0px #FF007A' : '4px 4px 0px #CCFF00',
           },
         }}
