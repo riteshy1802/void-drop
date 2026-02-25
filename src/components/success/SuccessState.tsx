@@ -4,6 +4,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { useState, useEffect } from "react";
 import toast from 'react-hot-toast';
 import { useAppSelector } from "@/store/hooks";
+import { formatSize } from "@/lib/formatSize";
 
 function SuccessState({ onReset, data }: { onReset: () => void; data?: any }) {
     const isSecret = useAppSelector((state) => state.privacy.isSecret);
@@ -17,7 +18,7 @@ function SuccessState({ onReset, data }: { onReset: () => void; data?: any }) {
     if (!retrievalCode) return null;
     
     const shareLink = `http://localhost:3000/receive/${retrievalCode}`;
-    const payloadSize = uploadData?.size ? (uploadData.size / 1024).toFixed(2) + ' KB' : "42 KB";
+    const payloadSize = uploadData?.size || 0;
     const integrity = uploadData?.integrity || "VERIFIED";
     const security = uploadData?.security ? "ENCRYPTED" : "UNLOCKED";
     
@@ -124,7 +125,7 @@ function SuccessState({ onReset, data }: { onReset: () => void; data?: any }) {
                         {/* Payload Size */}
                         <div className="bg-zinc-900 border-2 border-white p-3">
                             <p className="text-xs font-mono opacity-50 mb-1">Payload_Size:</p>
-                            <p className="text-sm font-black" style={{ color: accentColor }}>{payloadSize}</p>
+                            <p className="text-sm font-black" style={{ color: accentColor }}>{formatSize(payloadSize)}</p>
                         </div>
                         
                         {/* Integrity */}

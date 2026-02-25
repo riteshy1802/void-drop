@@ -8,10 +8,13 @@ export const privancySlice = createSlice({
     reducers:{
         toggleSecret:(state)=>{
             state.isSecret = !state.isSecret
+        },
+        setSecret:(state, action)=>{
+            state.isSecret = action.payload
         }
     }
 });
 
-export const {toggleSecret} = privancySlice.actions;
+export const {toggleSecret, setSecret} = privancySlice.actions;
 export default privancySlice.reducer;
 

@@ -269,11 +269,11 @@ export default function VoidDrop() {
                       className={`w-full min-h-[25vh] max-h-[50vh] bg-zinc-900 border-2 border-white p-3 sm:p-4 font-mono text-xs sm:text-sm focus:outline-none ${!isSecret ? "focus:border-[#CCFF00]" : "focus:border-[#FF007A]"} transition-colors resize-none overflow-y-auto`}
                       style={{ height: '25vh' }}
                     />
-                    <div className="absolute bottom-2 right-2 text-xs font-mono">
-                      <span className={content.length > MAX_CHARS ? (isSecret ? "text-[#FF007A]" : "text-red-500") : "opacity-30"}>
+                    <div className="absolute bottom-2 p-1 right-1 bg-black text-xs font-mono">
+                      <span className={content.length > MAX_CHARS ? (isSecret ? "text-[#FF007A]" : "text-red-500") : "text-white"}>
                         {content.length}
                       </span>
-                      <span className="opacity-30">/{MAX_CHARS}</span>
+                      <span className="text-white">/{MAX_CHARS}</span>
                     </div>
                   </div>
                 ) : (

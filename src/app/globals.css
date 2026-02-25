@@ -26,10 +26,12 @@ body {
     linear-gradient(to bottom, #111 1px, transparent 1px);
   background-size: 20px 20px;
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -54,8 +56,8 @@ h2,
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 0px;
+  height: 0px;
 }
 
 ::-webkit-scrollbar-track {
@@ -69,6 +71,11 @@ h2,
 
 ::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(180deg, rgba(204, 255, 0, 0.5), rgba(100, 150, 50, 0.5));
+}
+
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 /* Brutalist Utility */

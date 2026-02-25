@@ -4,6 +4,7 @@ import { Payload } from "@/app/receive/[id]/page";
 import { Code, Lock, Unlock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { formatSize } from "@/lib/formatSize";
 
 export function MetadataSidebar({ payload }: { payload: Payload }) {
     const router = useRouter();
@@ -41,7 +42,7 @@ export function MetadataSidebar({ payload }: { payload: Payload }) {
             {/* Payload Size */}
             <div className="bg-zinc-900 border-2 border-white p-3">
               <p className="text-xs font-mono opacity-50 mb-1">Payload_Size:</p>
-              <p className="text-sm font-black" style={{ color: accentColor }}>{payload.size}</p>
+              <p className="text-sm font-black" style={{ color: accentColor }}>{formatSize(Number(payload.size))}</p>
             </div>
             
             {/* Integrity */}

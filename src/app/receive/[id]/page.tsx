@@ -7,7 +7,12 @@ import { PayloadViewer } from "@/components/receive/PayloadViewer";
 import { ChevronLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Loading } from "@/components/loader/Loading";
+import LoadingScreenAfterCodeInput from "@/components/loader/LoadingScreenAfterCodeInput";
 import { Toaster } from 'react-hot-toast';
+import { useMutation } from "@tanstack/react-query";
+import axios from "axios";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { setSecret } from "@/store/reducer/privacyStore";
 
 export type Payload = {
   id: string;
@@ -22,13 +27,34 @@ export type Payload = {
 export default function DirectLinkPage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
   const router = useRouter();
+  const dispatch = useAppDispatch();
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [password, setPassword] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
-  const [isDecrypting, setIsDecrypting] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(true);
+  const [isExtracting, setIsExtracting] = useState(false);
   const [payload, setPayload] = useState<Payload | null>(null);
   const [passwordError, setPasswordError] = useState("");
+  const [extractionStartTime, setExtractionStartTime] = useState(Date.now());
   const accentColor = payload?.isSecret ? "#FF007A" : "#CCFF00";
+  const isSecret = useAppSelector((state) => state.privacy.isSecret);
+
+
+  const {mutate:checkStep} = useMutation({
+    mutationKey:['verify-upload', unwrappedParams.id],
+    mutationFn:async()=>{
+        const {data} = await axios.post(`/api/verify/${unwrappedParams.id}`)
+        return data;
+    },
+    onSuccess: (data) => {
+      setIsVerifying(false);
+      if (data.isProtected) {
+        dispatch(setSecret(true));
+        setShowPasswordModal(true);
+      } else {
+        setPayload(mockPayload);
+      }
+    }
+  });
   
   const CORRECT_PASSWORD = "admin";
 
@@ -141,20 +167,23 @@ def verify_deletion(path: str) -> bool:
   };
 
   useEffect(() => {
-    // Simulate fetching payload by ID
-    setIsLoading(true);
-    
+    dispatch(setSecret(false));
+    setIsVerifying(true);
     setTimeout(() => {
-      // Check if payload is password protected
-      if (mockPayload.isSecret) {
-        setShowPasswordModal(true);
-        setIsLoading(false);
-      } else {
-        setPayload(mockPayload);
-        setIsLoading(false);
-      }
+      checkStep();
     }, 1500);
   }, [unwrappedParams.id]);
+
+  useEffect(() => {
+    if (showPasswordModal) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [showPasswordModal]);
 
   const handleDecrypt = (e: React.FormEvent) => {
     e.preventDefault();
@@ -162,18 +191,19 @@ def verify_deletion(path: str) -> bool:
     if (!password.trim()) return;
 
     setPasswordError("");
-    setIsDecrypting(true);
+    setIsExtracting(true);
+    setExtractionStartTime(Date.now());
+    setShowPasswordModal(false);
 
     setTimeout(() => {
       if (password !== CORRECT_PASSWORD) {
         setPasswordError("INCORRECT PASSWORD");
         setPassword("");
-        setIsDecrypting(false);
+        setIsExtracting(false);
         setShowPasswordModal(true);
       } else {
         setPayload(mockPayload);
-        setIsDecrypting(false);
-        setShowPasswordModal(false);
+        setIsExtracting(false);
       }
     }, 3000);
   };
@@ -184,7 +214,7 @@ def verify_deletion(path: str) -> bool:
       animate={{ x: 0 }}
       exit={{ x: '100%' }}
       transition={{ type: "spring", damping: 20 }}
-      className="min-h-screen flex flex-col items-center pt-20 px-2 py-6 lg:p-6 relative"
+      className="min-h-screen flex flex-col items-center pt-20 px-2 py-6 lg:p-6 relative overflow-x-hidden"
       style={{
         backgroundColor: payload?.isSecret ? "#0a0005" : "var(--background)",
         transition: "background-color 0.5s ease"
@@ -200,26 +230,14 @@ def verify_deletion(path: str) -> bool:
       {/* Switch to Send Button */}
       <button
         onClick={() => router.push('/')}
-        className="absolute top-6 left-6 z-50 px-3 py-2 border-2 cursor-pointer transition-all flex items-center gap-2 font-mono text-xs font-bold"
-        style={{
-          borderColor: accentColor,
-          color: accentColor
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.backgroundColor = accentColor;
-          e.currentTarget.style.color = payload?.isSecret ? 'white' : 'black';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.backgroundColor = 'transparent';
-          e.currentTarget.style.color = accentColor;
-        }}
+        className={`absolute top-6 left-6 z-50 px-3 py-2 border-2 ${isSecret ? "border-[#FF007A] text-[#FF007A] hover:bg-[#FF007A] hover:text-white" : "border-[#CCFF00] text-[#CCFF00] hover:bg-[#CCFF00] hover:text-black"} cursor-pointer transition-all flex items-center gap-2 font-mono text-xs font-bold`}
       >
         <ChevronLeft size={16} /> SEND
       </button>
 
       {/* Password Modal */}
       <AnimatePresence>
-        {showPasswordModal && !isDecrypting && (
+        {showPasswordModal && !isExtracting && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -264,7 +282,7 @@ def verify_deletion(path: str) -> bool:
                     disabled={!password.trim()}
                     className="flex-1 bg-white text-black py-4 font-black syne text-lg hover:bg-[#FF007A] hover:text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   >
-                    DECRYPT_
+                    DECRYPT
                   </button>
                 </div>
               </form>
@@ -273,40 +291,40 @@ def verify_deletion(path: str) -> bool:
         )}
       </AnimatePresence>
 
-      {/* Decrypting Loading State */}
+      {/* Verification Loading State - using <Loading/> */}
       <AnimatePresence>
-        {isDecrypting && (
+        {isVerifying && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[100] flex items-center justify-center"
           >
-            <Loading />
+            <Loading text={"VERIFYING ACCESS..."}/>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Extraction Loading State - using LoadingScreenAfterCodeInput */}
+      <AnimatePresence>
+        {isExtracting && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center"
+          >
+            <LoadingScreenAfterCodeInput 
+              startTime={extractionStartTime}
+            />
           </motion.div>
         )}
       </AnimatePresence>
 
       <div className="w-full max-w-[95%] lg:max-w-[80%] z-10">
-
-        {/* Initial Loading State */}
-        <AnimatePresence>
-          {isLoading && !showPasswordModal && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="flex flex-col items-center justify-center"
-            >
-              <Loading />
-              {/* <p className="mt-6 text-[#CCFF00] font-mono text-sm">FETCHING PAYLOAD...</p> */}
-            </motion.div>
-          )}
-        </AnimatePresence>
-
         {/* Payload Display */}
         <AnimatePresence>
-          {payload && !isDecrypting && !showPasswordModal && (
+          {payload && !isExtracting && !showPasswordModal && !isVerifying && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
