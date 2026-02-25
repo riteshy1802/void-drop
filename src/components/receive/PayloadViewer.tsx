@@ -5,10 +5,11 @@ import { useState } from "react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 import toast from 'react-hot-toast';
+import { useAppSelector } from "@/store/hooks";
 
 export function PayloadViewer({ payload }: { payload: Payload }) {
     const [copied, setCopied] = useState(false);
-    const accentColor = payload.isSecret ? "#FF007A" : "#CCFF00";
+    const isSecret = useAppSelector((state) => state.privacy.isSecret);
   
     const handleCopy = () => {
       navigator.clipboard.writeText(payload.data);
@@ -16,14 +17,14 @@ export function PayloadViewer({ payload }: { payload: Payload }) {
       toast.success('RAW CODE COPIED TO CLIPBOARD', {
         icon: <Check/>,
         style: {
-          boxShadow: `4px 4px 0px ${accentColor}`,
+          boxShadow: isSecret ? '4px 4px 0px #FF007A' : '4px 4px 0px #CCFF00',
         },
       });
       setTimeout(() => setCopied(false), 2000);
     };
   
     return (
-      <div className={`brutalist-card !bg-black flex flex-col p-3 lg:p-6 ${payload.isSecret ? '!shadow-[8px_8px_0px_0px_#FF007A]' : '!shadow-[8px_8px_0px_0px_#CCFF00]'}`}>
+      <div className={`brutalist-card !bg-black flex flex-col p-3 lg:p-6 ${isSecret ? '!shadow-[8px_8px_0px_0px_#FF007A]' : '!shadow-[8px_8px_0px_0px_#CCFF00]'}`}>
         <div className="flex items-center justify-between mb-4 border-b-2 border-white/10 pb-4 flex-wrap gap-3">
           <div className="flex items-center gap-3 min-w-0">
             {payload.type === "code" ? <Terminal className="text-lime flex-shrink-0" size={24} /> : <FileText className="text-lime flex-shrink-0" size={24} />}

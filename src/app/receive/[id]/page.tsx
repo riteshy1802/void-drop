@@ -35,7 +35,6 @@ export default function DirectLinkPage({ params }: { params: Promise<{ id: strin
   const [payload, setPayload] = useState<Payload | null>(null);
   const [passwordError, setPasswordError] = useState("");
   const [extractionStartTime, setExtractionStartTime] = useState(Date.now());
-  const accentColor = payload?.isSecret ? "#FF007A" : "#CCFF00";
   const isSecret = useAppSelector((state) => state.privacy.isSecret);
 
 
@@ -214,14 +213,14 @@ def verify_deletion(path: str) -> bool:
       animate={{ x: 0 }}
       exit={{ x: '100%' }}
       transition={{ type: "spring", damping: 20 }}
-      className="min-h-screen flex flex-col items-center pt-20 px-2 py-6 lg:p-6 relative overflow-x-hidden"
+      className="min-h-screen flex flex-col items-center pt-20 px-2 py-6 lg:p-6 relative"
       style={{
-        backgroundColor: payload?.isSecret ? "#0a0005" : "var(--background)",
+        backgroundColor: isSecret ? "#0a0005" : "var(--background)",
         transition: "background-color 0.5s ease"
       }}
     >
       {/* Scanline overlay */}
-      {payload?.isSecret && (
+      {isSecret && (
         <div className="pointer-events-none fixed inset-0 z-50 
           bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] 
           bg-[length:100%_2px,3px_100%] animate-pulse" />
@@ -357,7 +356,7 @@ def verify_deletion(path: str) -> bool:
             padding: '16px 24px',
             fontFamily: 'JetBrains Mono, monospace',
             fontWeight: 'bold',
-            boxShadow: `4px 4px 0px ${accentColor}`,
+            boxShadow: isSecret ? '4px 4px 0px #FF007A' : '4px 4px 0px #CCFF00',
           },
         }}
       />

@@ -5,11 +5,12 @@ import { Code, Lock, Unlock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatSize } from "@/lib/formatSize";
+import { useAppSelector } from "@/store/hooks";
 
 export function MetadataSidebar({ payload }: { payload: Payload }) {
     const router = useRouter();
-    const [timeLeft, setTimeLeft] = useState(10798); // 2:59:58
-    const accentColor = payload.isSecret ? "#FF007A" : "#CCFF00";
+    const [timeLeft, setTimeLeft] = useState(10798);
+    const isSecret = useAppSelector((state) => state.privacy.isSecret);
   
     useEffect(() => {
       const timer = setInterval(() => {
@@ -27,22 +28,22 @@ export function MetadataSidebar({ payload }: { payload: Payload }) {
   
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 lg:gap-6">
-        <div className="brutalist-card !bg-black !border-white p-4 lg:p-6" style={{ boxShadow: `4px 4px 0px ${accentColor}` }}>
-          <h3 className="font-mono font-black text-sm mb-4" style={{ color: accentColor }}>STATUS_REPORT</h3>
+        <div className={`brutalist-card !bg-black !border-white p-4 lg:p-6 ${isSecret ? '!shadow-[4px_4px_0px_#FF007A]' : '!shadow-[4px_4px_0px_#CCFF00]'}`}>
+          <h3 className={`font-mono font-black text-sm mb-4 ${isSecret ? 'text-[#FF007A]' : 'text-[#CCFF00]'}`}>STATUS_REPORT</h3>
           <div className="space-y-3">
             {/* Security Status */}
             <div className="bg-zinc-900 border-2 border-white p-3">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-xs font-mono opacity-50">Security:</span>
-                {payload.isSecret ? <Lock size={14} style={{ color: accentColor }} /> : <Unlock size={14} style={{ color: accentColor }} />}
+                {payload.isSecret ? <Lock size={14} className={isSecret ? 'text-[#FF007A]' : 'text-[#CCFF00]'} /> : <Unlock size={14} className={isSecret ? 'text-[#FF007A]' : 'text-[#CCFF00]'} />}
               </div>
-              <p className="text-sm font-black" style={{ color: accentColor }}>{payload.isSecret ? "ENCRYPTED" : "UNLOCKED"}</p>
+              <p className={`text-sm font-black ${isSecret ? 'text-[#FF007A]' : 'text-[#CCFF00]'}`}>{payload.isSecret ? "ENCRYPTED" : "UNLOCKED"}</p>
             </div>
             
             {/* Payload Size */}
             <div className="bg-zinc-900 border-2 border-white p-3">
               <p className="text-xs font-mono opacity-50 mb-1">Payload_Size:</p>
-              <p className="text-sm font-black" style={{ color: accentColor }}>{formatSize(Number(payload.size))}</p>
+              <p className={`text-sm font-black ${isSecret ? 'text-[#FF007A]' : 'text-[#CCFF00]'}`}>{formatSize(Number(payload.size))}</p>
             </div>
             
             {/* Integrity */}
@@ -54,7 +55,7 @@ export function MetadataSidebar({ payload }: { payload: Payload }) {
         </div>
   
         {/* Auto Shred Timer */}
-        <div className="border-2 border-white p-4 lg:p-6" style={{ backgroundColor: accentColor }}>
+        <div className={`border-2 border-white p-4 lg:p-6 ${isSecret ? 'bg-[#FF007A]' : 'bg-[#CCFF00]'}`}>
           <p className="text-xs font-mono font-bold mb-1 text-black">AUTO_SHRED</p>
           <p className="text-3xl sm:text-4xl font-black text-black font-mono">{formatTime(timeLeft)}</p>
         </div>
@@ -66,19 +67,7 @@ export function MetadataSidebar({ payload }: { payload: Payload }) {
         </div>
         <button
           onClick={() => router.push('/receive')}
-          className="w-full border-2 py-3 px-3 font-mono text-sm font-bold cursor-pointer transition-all flex items-center justify-center gap-2"
-          style={{
-            borderColor: accentColor,
-            color: accentColor
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = accentColor;
-            e.currentTarget.style.color = payload.isSecret ? 'white' : 'black';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = 'transparent';
-            e.currentTarget.style.color = accentColor;
-          }}
+          className={`w-full border-2 py-3 px-3 font-mono text-sm font-bold cursor-pointer transition-all flex items-center justify-center gap-2 ${isSecret ? 'border-[#FF007A] text-[#FF007A] hover:bg-[#FF007A] hover:text-white' : 'border-[#CCFF00] text-[#CCFF00] hover:bg-[#CCFF00] hover:text-black'}`}
         >
           <Code size={14} /> RETRIEVE USING CODE
         </button>
