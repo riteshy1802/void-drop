@@ -34,7 +34,7 @@ export async function POST(req: Request) {
             mime_type: mimeType,
             status: UploadStatus.PENDING,
             content_hash: password ? await hashPassword(password) : null,
-            expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000),
+            expires_at: new Date(Date.now() + 2 * 60 * 60 * 1000), // changing this to delete the file after 2 hours.
             code: encryptedCode,
         });
 
