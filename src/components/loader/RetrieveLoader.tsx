@@ -34,9 +34,9 @@ const DataInterceptor: React.FC<{ isSecret?: boolean }> = ({ isSecret = false })
         position:relative;
         width:500px;
         height:300px;
-        background:#0A0A0A;
-        margin-top:3rem;
-        margin-bottom:3rem;
+        background:${isSecret ? "#0a0005" : "var(--background)"};
+        margin-top:2rem;
+        margin-bottom:2rem;
         overflow:hidden;
         display:flex;
         align-items:center;
@@ -123,7 +123,7 @@ const DataInterceptor: React.FC<{ isSecret?: boolean }> = ({ isSecret = false })
         background:
         radial-gradient(
         ellipse at right,
-        ${isSecret ? "rgba(255,0,122,0.3)" : "rgba(204,255,0,0.3)"} 0%,
+        "${isSecret ? "rgba(255,0,122,0.3)" : "rgba(204,255,0,0.3)"} 0%,"
         transparent 70%
         );
 

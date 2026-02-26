@@ -2,9 +2,9 @@
 
 import HyperSpeedLoader from "./HyperSeepdLoader"
 
-export const Loading = ({text="LOADING...."} : {text?:string}) => {
+export const Loading = ({text="LOADING....", bgColor} : {text?:string, bgColor?:string}) => {
     return (
-        <div className="w-full h-screen flex items-center flex-col justify-center bg-black">
+        <div className="w-full h-screen flex items-center flex-col justify-center" style={{ backgroundColor: bgColor || 'var(--background)' }}>
             <div className="pr-28">
                 <HyperSpeedLoader/>
             </div>

@@ -265,7 +265,7 @@ useEffect(() => {
             exit={{ opacity: 0 }}
             className="w-full flex items-center justify-center"
           >
-            <Loading text={"VERIFYING ACCESS..."}/>
+            <Loading text={"VERIFYING ACCESS..."} bgColor={isSecret ? "#0a0005" : "var(--background)"} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -277,7 +277,7 @@ useEffect(() => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="w-full flex items-center justify-center"
+            className="w-full flex items-center justify-center #0a0a0a"
           >
             <LoadingScreenAfterCodeInput 
               startTime={extractionStartTime}
