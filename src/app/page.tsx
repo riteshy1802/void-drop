@@ -78,8 +78,9 @@ export default function VoidDrop() {
       setIsSubmitted(true);
       queryclient.invalidateQueries({ queryKey: ['metrics'] });
     },
-    onError: () => {
-      toast.error("Upload failed!");
+    onError: (error: any) => {
+      const message = error.response?.data?.message || "Upload failed!";
+      toast.error(message);
       setIsUploading(false);
     }
   })
