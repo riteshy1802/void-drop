@@ -77,17 +77,6 @@ export default function ReceivePage() {
           >
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-2xl sm:text-3xl font-black syne text-[#CCFF00]">RETRIEVE PAYLOAD</h2>
-              {/* <button
-                data-tooltip-id="receive-tooltip-privacy-handler" 
-                data-tooltip-content={!isSecret ? "Privacy mode" : "Public Mode"}
-                data-tooltip-place="top"
-                onClick={() => dispatch(toggleSecret())}
-                className={`p-2 border-2 cursor-pointer transition-all ${isSecret ? "border-[#FF007A] text-[#FF007A] shadow-[2px_2px_0px_#FF007A]" : "border-white opacity-50"}`}
-              >
-                  <Shield size={20} />
-              </button>
-              <Tooltip id="receive-tooltip-privacy-handler" /> */}
-
             </div>
             
             <form onSubmit={handleRetrieve} className="space-y-4">

@@ -522,7 +522,8 @@ export default function VoidDrop() {
               padding: '16px 24px',
               fontFamily: 'JetBrains Mono, monospace',
               fontWeight: 'bold',
-              boxShadow: '4px 4px 0px #CCFF00',
+              minWidth: '300px',
+              boxShadow: isSecret ? '4px 4px 0px #FF007A' : '4px 4px 0px #CCFF00',
             },
           }}
         />

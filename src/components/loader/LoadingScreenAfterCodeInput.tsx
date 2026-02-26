@@ -7,9 +7,11 @@ import { useAppSelector } from "@/store/hooks";
 
 interface LoadingScreenAfterCodeInputProps {
   startTime?: number;
+  externalProgress?: number;
+  isProtected?: boolean;
 }
 
-export default function LoadingScreenAfterCodeInput({ startTime = Date.now() }: LoadingScreenAfterCodeInputProps) {
+export default function LoadingScreenAfterCodeInput({ startTime = Date.now(), externalProgress, isProtected = false }: LoadingScreenAfterCodeInputProps) {
   const isSecret = useAppSelector((state) => state.privacy.isSecret);
   const [progress, setProgress] = useState(0);
   const [message, setMessage] = useState("RETRIEVING DATA");
@@ -20,8 +22,17 @@ export default function LoadingScreenAfterCodeInput({ startTime = Date.now() }: 
     { text: "RETRIEVING DATA", threshold: 0 },
     { text: "LOCATING SHREDS", threshold: 20 },
     { text: "ASSEMBLING PACKETS", threshold: 35 },
-    { text: "DECRYPTING PAYLOAD", threshold: 60 },
+    { text: "DOWNLOADING FILE", threshold: 60 },
     { text: "FINALIZING", threshold: 85 },
+  ];
+
+  const protectedMessages = [
+    { text: "RETRIEVING DATA", threshold: 0 },
+    { text: "LOCATING SHREDS", threshold: 20 },
+    { text: "ASSEMBLING PACKETS", threshold: 35 },
+    { text: "DOWNLOADING FILE", threshold: 60 },
+    { text: "DECRYPTING PAYLOAD", threshold: 75 },
+    { text: "FINALIZING", threshold: 95 },
   ];
 
   const longDocMessages = [
@@ -39,6 +50,11 @@ export default function LoadingScreenAfterCodeInput({ startTime = Date.now() }: 
   }, [startTime]);
 
   useEffect(() => {
+    if (externalProgress !== undefined) {
+      setProgress(externalProgress);
+      return;
+    }
+    
     const progressInterval = setInterval(() => {
       setProgress((prev) => {
         if (prev >= 95) return prev;
@@ -48,11 +64,11 @@ export default function LoadingScreenAfterCodeInput({ startTime = Date.now() }: 
     }, 300);
 
     return () => clearInterval(progressInterval);
-  }, []);
+  }, [externalProgress]);
 
   useEffect(() => {
     const isLongDoc = elapsedTime > 5;
-    const messageSet = isLongDoc ? longDocMessages : messages;
+    const messageSet = isLongDoc ? longDocMessages : (isProtected ? protectedMessages : messages);
     
     const currentMessage = messageSet
       .slice()
@@ -62,7 +78,7 @@ export default function LoadingScreenAfterCodeInput({ startTime = Date.now() }: 
     if (currentMessage) {
       setMessage(currentMessage.text);
     }
-  }, [progress, elapsedTime]);
+  }, [progress, elapsedTime, isProtected]);
 
   return (
     <div className="flex flex-col items-center justify-center h-[90vh] gap-1">

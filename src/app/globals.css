@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import 'react-tooltip/dist/react-tooltip.css';
+@import '@vidstack/react/player/styles/default/theme.css';
+@import '@vidstack/react/player/styles/default/layouts/video.css';
 
+@custom-variant dark (&:is(.dark *));
 :root {
   --background: #cb8b8b;
   --primary: #CCFF00;
@@ -56,8 +59,8 @@ h2,
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 0px;
-  height: 0px;
+  width: 12px;
+  height: 12px;
 }
 
 ::-webkit-scrollbar-track {
@@ -67,6 +70,7 @@ h2,
 ::-webkit-scrollbar-thumb {
   background: linear-gradient(180deg, rgba(204, 255, 0, 0.3), rgba(100, 150, 50, 0.3));
   border-radius: 0;
+  border: 2px solid #1a1a1a;
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -74,8 +78,8 @@ h2,
 }
 
 * {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(204, 255, 0, 0.3) #1a1a1a;
 }
 
 /* Brutalist Utility */
@@ -85,4 +89,67 @@ h2,
 
 .brutalist-card {
   @apply bg-black border-[3px] border-white p-6 shadow-[8px_8px_0px_0px_var(--primary)];
+}
+
+[data-rmiz-modal-overlay="opened"] {
+  background-color: rgba(9, 9, 11, 0.9) !important;
+}
+
+[data-rmiz-btn-unzoom] {
+  background-color: #18181b !important;
+  color: #ffffff !important;
+  border-radius: 50%;
+  padding: 8px;
+}
+
+[data-rmiz-content="found"] img {
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+[data-testid="toolbar__open-file"],
+[data-testid="toolbar__print"],
+[aria-label="Open file"],
+[aria-label="Print"] {
+  display: none !important;
+}
+
+.vds-audio-layout,
+.vds-video-layout,
+.vds-controls,
+vds-media-player {
+  overflow: visible !important;
+  contain: none !important;
+}
+
+/* 2. Ensure the menu items can breathe */
+.vds-menu-items {
+  /* This ensures the menu stays above other UI elements */
+  z-index: 1000 !important;
+  /* Allow it to overflow the thin audio bar */
+  overflow: visible !important;
+}
+
+/* 3. If the menu is still clipping at the very bottom of your page, 
+      force it to align 'top' so it opens upwards instead of downwards */
+[data-placement^='bottom'] {
+  transform-origin: bottom !important;
+}
+
+.vds-controls {
+  overflow: visible !important;
+}
+
+
+/* All menu items */
+.vds-menu-items {
+  position: fixed !important;
+  z-index: 99999 !important;
+  overflow: visible !important;
+}
+
+/* Prevent parent containers from clipping */
+.vds-menu,
+[data-submenu] {
+  overflow: visible !important;
+  contain: none !important;
 }

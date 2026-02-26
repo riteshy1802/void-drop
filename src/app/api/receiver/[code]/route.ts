@@ -33,6 +33,13 @@ export async function POST(req:Request, {params} : { params: Promise<{ code: str
         return NextResponse.json({ error: "Upload not found" }, { status: 404 });
     }
     
+    if (uploadData.status !== 'COMPLETED') {
+        return NextResponse.json({ 
+            error: "Upload incomplete",
+            message: "The upload of this data was not complete. Ask sender to resend."
+        }, { status: 400 });
+    }
+    
     const {s3_key} = uploadData;
     const downloadUrl = await s3Service.getDownloadUrl(s3_key);
 
@@ -40,6 +47,7 @@ export async function POST(req:Request, {params} : { params: Promise<{ code: str
         type: "success",
         data: {
             downloadUrl,
+            ...uploadData
         }
     });
 }
