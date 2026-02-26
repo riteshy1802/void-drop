@@ -1,4 +1,4 @@
-import {S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand} from "@aws-sdk/client-s3"
+import {S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand, DeleteObjectsCommand} from "@aws-sdk/client-s3"
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner"
 import { Upload } from "@aws-sdk/lib-storage";
 
@@ -75,6 +75,24 @@ export const s3Service = {
         const command = new DeleteObjectCommand({
             Bucket: process.env.S3_BUCKET_NAME,
             Key: key,
+        });
+        return s3.send(command);
+    },
+
+    /**
+     * Used for the batch deletion of the s3 files; for speed deletions.
+     * @param keys 
+     * @returns 
+     */
+    async deleteFiles(keys: string[]) {
+        if (keys.length === 0) return;
+
+        const command = new DeleteObjectsCommand({
+            Bucket: process.env.S3_BUCKET_NAME,
+            Delete: {
+                Objects: keys.map(key => ({ Key: key })),
+                Quiet: true, // Prevents S3 from sending back a massive list of successful deletions
+            },
         });
         return s3.send(command);
     },

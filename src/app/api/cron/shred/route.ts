@@ -9,15 +9,21 @@ export async function GET(req:Request){
     }
     try {
         const expired = await prisma.upload.findMany({
-            where:{expires_at:{lt:new Date()}},
-            select:{id:true, s3_key:true}
-        })
+            where: { expires_at: { lt: new Date() } },
+            select: { id: true, s3_key: true },
+            take: 100
+        });
+
         if (expired.length === 0) return NextResponse.json({ deleted: 0 });
-        const s3Deletions = expired.map(file => s3Service.deleteFile(file.s3_key));
-        await Promise.all(s3Deletions);
+
+        const keysToDelete = expired.map(file => file.s3_key);
+
+        await s3Service.deleteFiles(keysToDelete);
+
         await prisma.upload.deleteMany({
             where: { id: { in: expired.map(f => f.id) } }
         });
+
         console.log("Successfully Shredded ", expired.length, " files");
         return NextResponse.json({ deleted: expired.length });
     } catch (error) {

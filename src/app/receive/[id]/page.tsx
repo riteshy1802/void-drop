@@ -4,7 +4,7 @@ import React, { useState, useEffect, use } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MetadataSidebar } from "@/components/receive/MetaSidebar";
 import { PayloadViewer } from "@/components/receive/PayloadViewer";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Loading } from "@/components/loader/Loading";
 import LoadingScreenAfterCodeInput from "@/components/loader/LoadingScreenAfterCodeInput";
@@ -41,6 +41,7 @@ export default function DirectLinkPage({ params }: { params: Promise<{ id: strin
   const dispatch = useAppDispatch();
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [isVerifying, setIsVerifying] = useState(true);
   const [isExtracting, setIsExtracting] = useState(false);
   const [payload, setPayload] = useState<Payload | null>(null);
@@ -91,6 +92,8 @@ export default function DirectLinkPage({ params }: { params: Promise<{ id: strin
     onError:(error: any)=>{
         setIsExtracting(false);
         const message = error.response?.data?.message || "Failed to retrieve file";
+        setPasswordError(message);
+        setShowPasswordModal(true);
         toast.error(message);
     }
   });
@@ -127,6 +130,8 @@ export default function DirectLinkPage({ params }: { params: Promise<{ id: strin
             setTimeout(() => setIsExtracting(false), 500);
           } catch (error) {
             setIsExtracting(false);
+            setPasswordError('Decryption failed. Invalid password.');
+            setShowPasswordModal(true);
             toast.error('Decryption failed. Invalid password.');
           }
         } else {
@@ -226,14 +231,23 @@ useEffect(() => {
               )}
 
               <form onSubmit={handleDecrypt} className="space-y-6">
-                <input
-                  type="password"
-                  placeholder="ENTER DECRYPTION KEY"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-zinc-900 border-2 border-white p-4 font-mono text-sm text-white focus:outline-none focus:border-[#FF007A] transition-colors"
-                  autoFocus
-                />
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    placeholder="ENTER DECRYPTION KEY"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full bg-zinc-900 border-2 border-white p-4 pr-12 font-mono text-sm text-white focus:outline-none focus:border-[#FF007A] transition-colors"
+                    autoFocus
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 hover:text-white transition-colors"
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
                 <div className="flex gap-3 mt-auto">
                   <button
                     type="button"
