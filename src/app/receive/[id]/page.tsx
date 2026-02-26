@@ -23,7 +23,6 @@ import { decryptFile } from "@/lib/password-encrypt-decrypt";
 // import { DefaultCard } from "@/components/preview/DefaultCard";
 
 export type Payload = {
-  downloadUrl: string;
   id: string;
   name: string;
   size: number;
@@ -33,6 +32,7 @@ export type Payload = {
   type: string;
   s3_key: string;
   status: string;
+  isProtected: boolean;
 };
 
 export default function DirectLinkPage({ params }: { params: Promise<{ id: string }> }) {
@@ -48,11 +48,15 @@ export default function DirectLinkPage({ params }: { params: Promise<{ id: strin
   const [passwordError, setPasswordError] = useState("");
   const [extractionStartTime, setExtractionStartTime] = useState(Date.now());
   const [downloadProgress, setDownloadProgress] = useState(0);
-  const [s3PresignedUrl, setS3PresignedUrl] = useState<string | null>(null);
+  const [fileUrl, setFileUrl] = useState<string | null>(null);
   const [currentPassword, setCurrentPassword] = useState("");
   const [decryptedBlob, setDecryptedBlob] = useState<Blob | null>(null);
   const [hasVerified, setHasVerified] = useState(false);
   const isSecret = useAppSelector((state) => state.privacy.isSecret);
+
+  const getCloudFrontUrl = (s3Key: string) => {
+    return `/get-file/${s3Key}`;
+  };
 
 
   const {mutate:checkStep} = useMutation({
@@ -69,13 +73,13 @@ export default function DirectLinkPage({ params }: { params: Promise<{ id: strin
       } else {
         setIsExtracting(true);
         setExtractionStartTime(Date.now());
-        getS3Url('');
+        getFileUrl('');
       }
     }
   });
 
-  const {mutate:getS3Url} = useMutation({
-    mutationKey:['get-s3-url', unwrappedParams.id],
+  const {mutate:getFileUrl} = useMutation({
+    mutationKey:['get-file-url', unwrappedParams.id],
     mutationFn:async(pwd: string)=>{
         const formData = new FormData();
         formData.append('password', pwd);
@@ -83,10 +87,13 @@ export default function DirectLinkPage({ params }: { params: Promise<{ id: strin
         return data;
     },
     onSuccess:(data)=>{
-        setDownloadProgress(50);
         if (data.data) {
           setPayload(data.data);
-          setS3PresignedUrl(data.data.downloadUrl);
+          const cloudFrontUrl = getCloudFrontUrl(data.data.s3_key);
+          if (cloudFrontUrl) {
+            setFileUrl(cloudFrontUrl);
+            setDownloadProgress(20);
+          }
         }
     },
     onError:(error: any)=>{
@@ -99,33 +106,49 @@ export default function DirectLinkPage({ params }: { params: Promise<{ id: strin
   });
 
   useEffect(() => {
-    if (s3PresignedUrl) {
+    if (fileUrl) {
       downloadFile();
     }
-  }, [s3PresignedUrl]);
+  }, [fileUrl]);
 
   const {mutate:downloadFile} = useMutation({
     mutationKey:['download-file'],
     mutationFn:async()=>{
-        if (!s3PresignedUrl) throw new Error('No presigned URL available');
-        setDownloadProgress(60);
-        const {data} = await axios.get(s3PresignedUrl, {
+        if (!fileUrl) throw new Error('No file URL available');
+        
+        // Simulate initial connection delay
+        setDownloadProgress(25);
+        await new Promise(resolve => setTimeout(resolve, 300));
+        setDownloadProgress(30);
+        
+        const {data} = await axios.get(fileUrl, {
           responseType: 'blob',
           onDownloadProgress: (progressEvent) => {
-            const percentCompleted = progressEvent.total 
-              ? Math.round((progressEvent.loaded * 100) / progressEvent.total)
-              : 0;
-            setDownloadProgress(60 + (percentCompleted * 0.15));
+            if (progressEvent.total) {
+              const loaded = progressEvent.loaded;
+              const total = progressEvent.total;
+              // Map download progress from 30% to 85%
+              const downloadPercent = (loaded / total) * 55 + 30;
+              setDownloadProgress(Math.round(downloadPercent));
+            } else {
+              // Fallback if total is unknown - simulate progress
+              const loaded = progressEvent.loaded;
+              const estimatedProgress = Math.min(30 + (loaded / (1024 * 1024)) * 10, 80);
+              setDownloadProgress(Math.round(estimatedProgress));
+            }
           }
         });
         return data;
     },
     onSuccess:async(blob)=>{
+        setDownloadProgress(85);
         if (isSecret && currentPassword) {
-          setDownloadProgress(75);
+          setDownloadProgress(88);
           try {
             const decryptedBlob = await decryptFile(blob, currentPassword);
             setDecryptedBlob(decryptedBlob);
+            setDownloadProgress(95);
+            await new Promise(resolve => setTimeout(resolve, 200));
             setDownloadProgress(100);
             setTimeout(() => setIsExtracting(false), 500);
           } catch (error) {
@@ -135,6 +158,8 @@ export default function DirectLinkPage({ params }: { params: Promise<{ id: strin
             toast.error('Decryption failed. Invalid password.');
           }
         } else {
+          setDownloadProgress(95);
+          await new Promise(resolve => setTimeout(resolve, 200));
           setDownloadProgress(100);
           setTimeout(() => setIsExtracting(false), 500);
         }
@@ -175,7 +200,7 @@ useEffect(() => {
     setShowPasswordModal(false);
     setCurrentPassword(password);
 
-    getS3Url(password);
+    getFileUrl(password);
   };
 
   return (

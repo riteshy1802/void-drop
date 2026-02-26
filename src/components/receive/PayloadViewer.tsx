@@ -14,7 +14,6 @@ import toast from 'react-hot-toast';
 import { decryptFile } from "@/lib/password-encrypt-decrypt";
 
 interface PayloadData {
-  downloadUrl: string;
   id: string;
   name: string;
   size: number;
@@ -24,6 +23,7 @@ interface PayloadData {
   type: string;
   s3_key: string;
   status: string;
+  isProtected: boolean;
 }
 
 interface PayloadViewerProps {
@@ -37,6 +37,10 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
   const [content, setContent] = useState<string | null>(null);
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const isSecret = useAppSelector((state) => state.privacy.isSecret);
+
+  const getCloudFrontUrl = (s3Key: string) => {
+    return `/get-file/${s3Key}`;
+  };
 
   const formatFileSize = (bytes: number) => {
     if (bytes < 1024) return bytes + ' B';
@@ -56,7 +60,10 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
         console.log('Password length:', password?.length);
         console.log('isSecret:', isSecret);
         
-        const response = await fetch(payload.downloadUrl);
+        const fileUrl = getCloudFrontUrl(payload.s3_key);
+        if (!fileUrl) return;
+        
+        const response = await fetch(fileUrl);
         let blob = await response.blob();
         
         console.log('Fetched blob:', { size: blob.size, type: blob.type });
@@ -122,7 +129,7 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
     return () => {
       if (blobUrl) URL.revokeObjectURL(blobUrl);
     };
-  }, [payload.downloadUrl, password, isSecret, payload.mime_type, payload.type, payload.name]);
+  }, [payload.s3_key, password, isSecret, payload.mime_type, payload.type, payload.name]);
 
   const needsTextContent = (type: string) => {
     return [
@@ -134,6 +141,12 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
       'CONFIG_FILE',
       'DATABASE_SQL'
     ].includes(type);
+  };
+
+  const isDefaultCard = () => {
+    const fileType = payload.type;
+    return ['ARCHIVED_BLOB', 'EXECUTABLE', 'UNKNOWN_BINARY'].includes(fileType) || 
+           (!fileType && !['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'mp4', 'webm', 'mp3', 'wav', 'm4a', 'json', 'csv', 'xml', 'md', 'mdx', 'yaml', 'yml', 'toml', 'env', 'conf', 'txt', 'py', 'js', 'ts', 'tsx', 'jsx', 'java', 'sh', 'rs', 'sql'].includes(payload.name.split('.').pop()?.toLowerCase() || ''));
   };
 
   const canCopy = () => {
@@ -156,6 +169,7 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
     setCopying(true);
     try {
       await navigator.clipboard.writeText(content);
+      setCopying(false);
       toast.success('COPIED TO CLIPBOARD', {
         icon: <Check />,
         style: {
@@ -163,16 +177,18 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
         },
       });
     } catch (error) {
+      setCopying(false);
       toast.error('Failed to copy');
-    } finally {
-      setTimeout(() => setCopying(false), 2000);
     }
   };
 
   const handleDownload = async () => {
     setDownloading(true);
     try {
-      const response = await fetch(payload.downloadUrl);
+      const fileUrl = getCloudFrontUrl(payload.s3_key);
+      if (!fileUrl) return;
+      
+      const response = await fetch(fileUrl);
       let blob = await response.blob();
       
       // Decrypt if password is provided
@@ -341,9 +357,60 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
         if (payload.name.endsWith('.json')) {
           try {
             const jsonData = JSON.parse(content);
-            return <JSONViewer data={jsonData} filename={payload.name} />;
-          } catch {
-            return <CodePreview filename={payload.name} code={content} />;
+            let limitedData = jsonData;
+            let isLimited = false;
+            let totalCount = 0;
+            
+            console.log('JSON Data Type:', Array.isArray(jsonData) ? 'Array' : typeof jsonData);
+            console.log('JSON Data:', jsonData);
+            
+            // Limit arrays to first 20 items
+            if (Array.isArray(jsonData)) {
+              totalCount = jsonData.length;
+              if (jsonData.length > 20) {
+                limitedData = jsonData.slice(0, 20);
+                isLimited = true;
+                console.log('Limited array from', totalCount, 'to 20 items');
+              }
+            } else if (typeof jsonData === 'object' && jsonData !== null) {
+              // For objects, limit the number of keys
+              const keys = Object.keys(jsonData);
+              totalCount = keys.length;
+              if (keys.length > 20) {
+                const limitedKeys = keys.slice(0, 20);
+                limitedData = {};
+                limitedKeys.forEach(key => {
+                  limitedData[key] = jsonData[key];
+                });
+                isLimited = true;
+                console.log('Limited object from', totalCount, 'to 20 keys');
+              }
+            }
+            
+            return (
+              <>
+                <JSONViewer data={limitedData} filename={payload.name} />
+                {isLimited && (
+                  <div className="px-4 py-3 bg-zinc-900/30 border-t border-zinc-800 flex items-center justify-center gap-2 mt-0 -mx-3 lg:-mx-6">
+                    <svg className="w-4 h-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <p className="text-xs font-mono text-zinc-400">
+                      Showing {Array.isArray(jsonData) ? 'first' : 'first'} 20 of {totalCount} {Array.isArray(jsonData) ? 'records' : 'properties'}. Download to view all data.
+                    </p>
+                  </div>
+                )}
+              </>
+            );
+          } catch (error) {
+            console.error('JSON Parse Error:', error);
+            toast.error('Invalid JSON format');
+            return (
+              <div className="flex flex-col items-center justify-center gap-4">
+                <DefaultCard src={blobUrl || ''} filename={payload.name} />
+                <p className="font-mono text-sm text-red-400 mt-4">INVALID JSON FORMAT - CANNOT PREVIEW</p>
+              </div>
+            );
           }
         }
         if (payload.name.endsWith('.csv')) {
@@ -380,8 +447,8 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
       default:
         return (
           <div className="flex flex-col items-center justify-center gap-4">
-            <p className="font-mono text-sm text-zinc-400 mb-4">NO PREVIEW AVAILABLE</p>
-            <DefaultCard src={payload.downloadUrl} filename={payload.name} />
+            <DefaultCard src={blobUrl || ''} filename={payload.name} />
+            <p className="font-mono text-sm text-zinc-400 mt-4">NO PREVIEW AVAILABLE</p>
           </div>
         );
     }
@@ -432,22 +499,24 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
                 disabled={copying || !content}
                 className={`bg-white text-black text-xs font-bold px-3 sm:px-4 py-1.5 sm:py-2 hover:bg-lime transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
               >
-                {copying ? <Check size={14} /> : <Copy size={14} />}
-                {copying ? "COPIED" : "COPY"}
+                {copying ? <Loader2 size={14} className="animate-spin" /> : <Copy size={14} />}
+                {copying ? "COPYING..." : "COPY"}
               </button>
             )}
-            <button 
-              onClick={handleDownload}
-              disabled={downloading}
-              className={`bg-white text-black text-xs font-bold px-3 sm:px-4 py-1.5 sm:py-2 hover:bg-lime transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
-            >
-              {downloading ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
-              {downloading ? "DOWNLOADING..." : "DOWNLOAD"}
-            </button>
+            {!isDefaultCard() && (
+              <button 
+                onClick={handleDownload}
+                disabled={downloading}
+                className={`bg-white text-black text-xs font-bold px-3 sm:px-4 py-1.5 sm:py-2 hover:bg-lime transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
+              >
+                {downloading ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+                {downloading ? "DOWNLOADING..." : "DOWNLOAD"}
+              </button>
+            )}
           </div>
         </div>
 
-        <div className={`flex-grow overflow-visible ${maxHeight}`}>
+        <div className={`flex-grow overflow-x-hidden overflow-y-auto ${maxHeight}`}>
           {renderPreview()}
         </div>
       </div>
@@ -459,18 +528,20 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
             disabled={copying || !content}
             className={`w-full bg-white text-black text-sm font-bold px-4 py-3 hover:bg-lime transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${isSecret ? 'shadow-[4px_4px_0px_0px_#FF007A]' : 'shadow-[4px_4px_0px_0px_#CCFF00]'}`}
           >
-            {copying ? <Check size={16} /> : <Copy size={16} />}
-            {copying ? "COPIED" : "COPY"}
+            {copying ? <Loader2 size={16} className="animate-spin" /> : <Copy size={16} />}
+            {copying ? "COPYING..." : "COPY"}
           </button>
         )}
-        <button 
-          onClick={handleDownload}
-          disabled={downloading}
-          className={`w-full bg-white text-black text-sm font-bold px-4 py-3 hover:bg-lime transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${isSecret ? 'shadow-[4px_4px_0px_0px_#FF007A]' : 'shadow-[4px_4px_0px_0px_#CCFF00]'}`}
-        >
-          {downloading ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
-          {downloading ? "DOWNLOADING..." : "DOWNLOAD"}
-        </button>
+        {!isDefaultCard() && (
+          <button 
+            onClick={handleDownload}
+            disabled={downloading}
+            className={`w-full bg-white text-black text-sm font-bold px-4 py-3 hover:bg-lime transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${isSecret ? 'shadow-[4px_4px_0px_0px_#FF007A]' : 'shadow-[4px_4px_0px_0px_#CCFF00]'}`}
+          >
+            {downloading ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+            {downloading ? "DOWNLOADING..." : "DOWNLOAD"}
+          </button>
+        )}
       </div>
     </>
   );

@@ -13,7 +13,7 @@ import { useRouter } from "next/navigation";
 import Character from "@/components/loader/Character";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { toggleSecret } from "@/store/reducer/privacyStore";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { determineUploadType } from "@/lib/fileType";
 import { encryptFile } from "@/lib/password-encrypt-decrypt";
@@ -39,6 +39,7 @@ export default function VoidDrop() {
   const MAX_FILE_SIZE = Number(process.env.NEXT_PUBLIC_MAX_FILE_SIZE); // 10MB
   const loadingRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const queryclient = useQueryClient();
 
   const {mutate:uploadFile} = useMutation({
     mutationFn:async({file, password}: {file:File, password?: string})=>{
@@ -75,6 +76,7 @@ export default function VoidDrop() {
       setUploadResponse(data);
       setIsUploading(false);
       setIsSubmitted(true);
+      queryclient.invalidateQueries({ queryKey: ['metrics'] });
     },
     onError: () => {
       toast.error("Upload failed!");

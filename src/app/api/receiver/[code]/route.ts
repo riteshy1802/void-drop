@@ -1,4 +1,3 @@
-import { s3Service } from "@/aws/s3";
 import { encryptCode } from "@/lib/en-de-cryption";
 import { UploadService } from "@/services/uploads/service";
 import { NextResponse } from "next/server";
@@ -27,7 +26,7 @@ export async function POST(req:Request, {params} : { params: Promise<{ code: str
           );
         }
     }
-    const uploadData = await UploadService.getS3Key(encryptedCode);
+    const uploadData = await UploadService.getPublicFileUrl(encryptedCode);
     
     if (!uploadData) {
         return NextResponse.json({ error: "Upload not found" }, { status: 404 });
@@ -40,14 +39,8 @@ export async function POST(req:Request, {params} : { params: Promise<{ code: str
         }, { status: 400 });
     }
     
-    const {s3_key} = uploadData;
-    const downloadUrl = await s3Service.getDownloadUrl(s3_key);
-
     return NextResponse.json({
         type: "success",
-        data: {
-            downloadUrl,
-            ...uploadData
-        }
+        data: uploadData
     });
 }
