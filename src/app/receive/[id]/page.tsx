@@ -163,6 +163,15 @@ export default function DirectLinkPage({ params }: { params: Promise<{ id: strin
           setDownloadProgress(100);
           setTimeout(() => setIsExtracting(false), 500);
         }
+    },
+    onError:(error: any)=>{
+        if (error.response?.status === 429) {
+          toast.error(error.response?.data?.message || "Too many requests. Please try again later.");
+          setTimeout(() => router.push('/receive'), 2000);
+        } else {
+          setIsExtracting(false);
+          toast.error(error.response?.data?.message || "Failed to download file");
+        }
     }
   });
   
