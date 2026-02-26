@@ -12,7 +12,7 @@ interface MarkdownPreviewProps {
 
 export const MarkdownPreview = ({ content }: MarkdownPreviewProps) => {
   return (
-    <div className="prose prose-invert max-w-none w-full font-sans">
+    <div className="prose prose-invert max-w-none w-full font-sans overflow-x-auto break-words">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeRaw]}
@@ -29,23 +29,25 @@ export const MarkdownPreview = ({ content }: MarkdownPreviewProps) => {
                     {language}
                   </span>
                 </div>
-                <SyntaxHighlighter
-                  style={vscDarkPlus}
-                  language={language}
-                  PreTag="div"
-                  customStyle={{
-                    margin: 0,
-                    background: "transparent",
-                    padding: "1rem",
-                    fontSize: "0.85rem",
-                  }}
-                  {...props}
-                >
-                  {String(children).replace(/\n$/, "")}
-                </SyntaxHighlighter>
+                <div className="overflow-x-auto">
+                  <SyntaxHighlighter
+                    style={vscDarkPlus}
+                    language={language}
+                    PreTag="div"
+                    customStyle={{
+                      margin: 0,
+                      background: "transparent",
+                      padding: "1rem",
+                      fontSize: "0.85rem",
+                    }}
+                    {...props}
+                  >
+                    {String(children).replace(/\n$/, "")}
+                  </SyntaxHighlighter>
+                </div>
               </div>
             ) : (
-              <code className="bg-zinc-800 px-1.5 py-0.5 rounded text-emerald-400 text-sm" {...props}>
+              <code className="bg-zinc-800 px-1.5 py-0.5 rounded text-emerald-400 text-sm break-all" {...props}>
                 {children}
               </code>
             );

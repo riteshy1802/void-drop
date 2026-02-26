@@ -10,9 +10,11 @@ import { Braces, Copy } from "lucide-react";
 interface JSONViewerProps {
   data: any; // The parsed JSON object
   filename?: string;
+  isLimited?: boolean;
+  totalCount?: number;
 }
 
-export const JSONViewer = ({ data, filename }: JSONViewerProps) => {
+export const JSONViewer = ({ data, filename, isLimited, totalCount }: JSONViewerProps) => {
   return (
     <div className="w-full border border-zinc-800 rounded-xl bg-[#09090b] overflow-hidden">
       {/* Header Bar */}
@@ -26,23 +28,22 @@ export const JSONViewer = ({ data, filename }: JSONViewerProps) => {
       </div>
 
       {/* Viewer Area */}
-      <div className="p-4 overflow-auto max-h-[600px] custom-scrollbar font-mono text-sm">
+      <div className="p-4 overflow-auto max-h-[70vh] custom-scrollbar font-mono text-sm">
         <JsonView 
-          collapsed={1}
+          collapsed={2}
           src={data}
-          dark={true} // Switches to dark.css variables
-          theme="vscode" // Best for high-contrast "hacker" looks
-          displaySize={true} // Shows "3 items" next to objects/arrays
-          displayArrayIndex={true}
-          enableClipboard={true}
-          collapseStringsAfterLength={100}
-          // Customizing the appearance via CSS variables
+          dark={true}
+          theme="vscode"
+          displaySize={true}
+          displayArrayIndex={false}
+          enableClipboard={false}
+          collapseStringsAfterLength={50}
           style={{
              fontSize: '0.85rem',
-             '--json-property': '#9cdcfe', // VS Code Blue
-             '--json-number': '#b5cea8',   // VS Code Green
-             '--json-string': '#ce9178',   // VS Code Orange
-             '--json-boolean': '#569cd6',  // VS Code Light Blue
+             '--json-property': '#9cdcfe',
+             '--json-number': '#b5cea8',
+             '--json-string': '#ce9178',
+             '--json-boolean': '#569cd6',
           } as React.CSSProperties}
         />
       </div>

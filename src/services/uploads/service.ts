@@ -73,6 +73,39 @@ export const UploadService = {
         })
         return upload;
     },
+
+    /**
+     * Returns file metadata with s3_key (CloudFront URL constructed client-side)
+     * @param code 
+     * @returns 
+     */
+    async getPublicFileUrl(code:string){
+        const upload = await prisma.upload.findUnique({
+            where:{code:code},
+            select:{
+                id: true,
+                name: true,
+                size: true,
+                mime_type: true,
+                created_at: true,
+                expires_at: true,
+                type: true,
+                s3_key: true,
+                status: true,
+                content_hash: true,
+            }
+        });
+        
+        if (!upload) return null;
+        
+        const isProtected = !!upload.content_hash && upload.content_hash.length > 0;
+        const { content_hash, ...uploadWithoutHash } = upload;
+        
+        return {
+            ...uploadWithoutHash,
+            isProtected
+        };
+    },
     
     /**
      * Used for verifying it needs a password for the decryption or not.
