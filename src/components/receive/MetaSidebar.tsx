@@ -1,7 +1,7 @@
 "use client"
 
 import { Payload } from "@/app/receive/[id]/page";
-import { Code, Lock, Unlock } from "lucide-react";
+import { Code, Lock, Unlock, ChevronLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatSize } from "@/lib/formatSize";
@@ -62,7 +62,7 @@ export function MetadataSidebar({ payload }: { payload: Payload }) {
         </div>
   
         {/* Auto Shred Timer */}
-        <div className={`border-2 border-white p-4 lg:p-6 ${isSecret ? 'bg-[#FF007A]' : 'bg-[#CCFF00]'}`}>
+        <div className={`border-2 border-white p-4 lg:p-6 flex flex-col sm:items-center sm:justify-center lg:items-start lg:justify-start ${isSecret ? 'bg-[#FF007A]' : 'bg-[#CCFF00]'}`}>
           <p className="text-xs font-mono font-bold mb-1 text-black">AUTO_SHRED</p>
           <p className="text-3xl sm:text-4xl font-black text-black font-mono">{formatTime(timeLeft)}</p>
         </div>
@@ -74,9 +74,15 @@ export function MetadataSidebar({ payload }: { payload: Payload }) {
         </div>
         <button
           onClick={() => router.push('/receive')}
-          className={`w-full border-2 py-3 px-3 font-mono text-sm font-bold cursor-pointer transition-all flex items-center justify-center gap-2 ${isSecret ? 'border-[#FF007A] text-[#FF007A] hover:bg-[#FF007A] hover:text-white' : 'border-[#CCFF00] text-[#CCFF00] hover:bg-[#CCFF00] hover:text-black'}`}
+          className={`w-full sm:col-span-2 lg:col-span-1 border-2 py-3 px-3 font-mono text-sm font-bold cursor-pointer transition-all flex items-center justify-center gap-2 ${isSecret ? 'border-[#FF007A] text-[#FF007A] hover:bg-[#FF007A] hover:text-white' : 'border-[#CCFF00] text-[#CCFF00] hover:bg-[#CCFF00] hover:text-black'}`}
         >
-          <Code size={14} /> RETRIEVE USING CODE
+          <Code size={14} /> RETRIEVE ANOTHER USING CODE
+        </button>
+        <button
+          onClick={() => router.push('/')}
+          className="lg:hidden w-full sm:col-span-2 bg-white text-black border-2 border-white py-3 px-3 font-mono text-sm font-bold cursor-pointer transition-all flex items-center justify-center gap-2 hover:bg-zinc-100"
+        >
+          <ChevronLeft size={14} /> SEND DATA
         </button>
       </div>
     );

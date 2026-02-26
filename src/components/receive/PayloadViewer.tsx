@@ -390,65 +390,88 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
   const maxHeight = ['PDF', 'IMAGE_RASTER', 'IMAGE_VECTOR'].includes(payload.type) ? 'max-h-none' : 'max-h-[110vh]';
 
   return (
-    <div className={`brutalist-card !bg-black flex flex-col p-3 lg:p-6 w-full ${isSecret ? '!shadow-[8px_8px_0px_0px_#FF007A]' : '!shadow-[8px_8px_0px_0px_#CCFF00]'}`}>
-      <div className="flex items-center justify-between mb-4 border-b-2 border-white/10 pb-4 flex-wrap gap-3">
-        <div className="flex items-center gap-3 min-w-0 flex-1">
-          <FileText className="text-lime flex-shrink-0" size={24} />
-          <div className="flex flex-col min-w-0">
-            <h2 className="syne font-bold text-lg sm:text-2xl uppercase tracking-tight break-all">{payload.name}</h2>
-            <div className="flex gap-4 text-xs text-zinc-500 mt-1 flex-wrap">
-              <span className="flex items-center gap-1"><HardDrive size={12} />{formatFileSize(payload.size)}</span>
-              <span className="flex items-center gap-1"><Calendar size={12} />{formatDate(payload.created_at)}</span>
-              <span className="uppercase">{(() => {
-                let mimeType = payload.mime_type;
-                if (mimeType === 'application/octet-stream' || !mimeType) {
-                  const ext = payload.name.split('.').pop()?.toLowerCase();
-                  const mimeMap: Record<string, string> = {
-                    'pdf': 'application/pdf',
-                    'png': 'image/png',
-                    'jpg': 'image/jpeg',
-                    'jpeg': 'image/jpeg',
-                    'gif': 'image/gif',
-                    'webp': 'image/webp',
-                    'svg': 'image/svg+xml',
-                    'mp4': 'video/mp4',
-                    'webm': 'video/webm',
-                    'mp3': 'audio/mpeg',
-                    'wav': 'audio/wav',
-                    'm4a': 'audio/mp4',
-                  };
-                  mimeType = ext ? (mimeMap[ext] || mimeType) : mimeType;
-                }
-                return mimeType;
-              })()}</span>
+    <>
+      <div className={`brutalist-card !bg-black flex flex-col p-3 lg:p-6 w-full ${isSecret ? '!shadow-[8px_8px_0px_0px_#FF007A]' : '!shadow-[8px_8px_0px_0px_#CCFF00]'}`}>
+        <div className="flex items-center justify-between mb-4 border-b-2 border-white/10 pb-4 flex-wrap gap-3">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <FileText className="text-lime flex-shrink-0" size={24} />
+            <div className="flex flex-col min-w-0">
+              <h2 className="syne font-bold text-lg sm:text-2xl uppercase tracking-tight break-all">{payload.name}</h2>
+              <div className="flex gap-4 text-xs text-zinc-500 mt-1 flex-wrap">
+                <span className="flex items-center gap-1"><HardDrive size={12} />{formatFileSize(payload.size)}</span>
+                <span className="flex items-center gap-1"><Calendar size={12} />{formatDate(payload.created_at)}</span>
+                <span className="uppercase">{(() => {
+                  let mimeType = payload.mime_type;
+                  if (mimeType === 'application/octet-stream' || !mimeType) {
+                    const ext = payload.name.split('.').pop()?.toLowerCase();
+                    const mimeMap: Record<string, string> = {
+                      'pdf': 'application/pdf',
+                      'png': 'image/png',
+                      'jpg': 'image/jpeg',
+                      'jpeg': 'image/jpeg',
+                      'gif': 'image/gif',
+                      'webp': 'image/webp',
+                      'svg': 'image/svg+xml',
+                      'mp4': 'video/mp4',
+                      'webm': 'video/webm',
+                      'mp3': 'audio/mpeg',
+                      'wav': 'audio/wav',
+                      'm4a': 'audio/mp4',
+                    };
+                    mimeType = ext ? (mimeMap[ext] || mimeType) : mimeType;
+                  }
+                  return mimeType;
+                })()}</span>
+              </div>
             </div>
           </div>
-        </div>
-        <div className="flex gap-2">
-          {canCopy() && (
+          <div className="hidden lg:flex gap-2">
+            {canCopy() && (
+              <button 
+                onClick={handleCopy}
+                disabled={copying || !content}
+                className={`bg-white text-black text-xs font-bold px-3 sm:px-4 py-1.5 sm:py-2 hover:bg-lime transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
+              >
+                {copying ? <Check size={14} /> : <Copy size={14} />}
+                {copying ? "COPIED" : "COPY"}
+              </button>
+            )}
             <button 
-              onClick={handleCopy}
-              disabled={copying || !content}
+              onClick={handleDownload}
+              disabled={downloading}
               className={`bg-white text-black text-xs font-bold px-3 sm:px-4 py-1.5 sm:py-2 hover:bg-lime transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
             >
-              {copying ? <Check size={14} /> : <Copy size={14} />}
-              {copying ? "COPIED" : "COPY"}
+              {downloading ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+              {downloading ? "DOWNLOADING..." : "DOWNLOAD"}
             </button>
-          )}
-          <button 
-            onClick={handleDownload}
-            disabled={downloading}
-            className={`bg-white text-black text-xs font-bold px-3 sm:px-4 py-1.5 sm:py-2 hover:bg-lime transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
-          >
-            {downloading ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
-            {downloading ? "DOWNLOADING..." : "DOWNLOAD"}
-          </button>
+          </div>
+        </div>
+
+        <div className={`flex-grow overflow-visible ${maxHeight}`}>
+          {renderPreview()}
         </div>
       </div>
 
-      <div className={`flex-grow overflow-visible ${maxHeight}`}>
-        {renderPreview()}
+      <div className="lg:hidden mt-4 flex flex-col gap-3">
+        {canCopy() && (
+          <button 
+            onClick={handleCopy}
+            disabled={copying || !content}
+            className={`w-full bg-white text-black text-sm font-bold px-4 py-3 hover:bg-lime transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${isSecret ? 'shadow-[4px_4px_0px_0px_#FF007A]' : 'shadow-[4px_4px_0px_0px_#CCFF00]'}`}
+          >
+            {copying ? <Check size={16} /> : <Copy size={16} />}
+            {copying ? "COPIED" : "COPY"}
+          </button>
+        )}
+        <button 
+          onClick={handleDownload}
+          disabled={downloading}
+          className={`w-full bg-white text-black text-sm font-bold px-4 py-3 hover:bg-lime transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${isSecret ? 'shadow-[4px_4px_0px_0px_#FF007A]' : 'shadow-[4px_4px_0px_0px_#CCFF00]'}`}
+        >
+          {downloading ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+          {downloading ? "DOWNLOADING..." : "DOWNLOAD"}
+        </button>
       </div>
-    </div>
+    </>
   );
 }
