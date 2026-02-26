@@ -55,8 +55,7 @@ export default function DirectLinkPage({ params }: { params: Promise<{ id: strin
   const isSecret = useAppSelector((state) => state.privacy.isSecret);
 
   const getCloudFrontUrl = (s3Key: string) => {
-    const domain = process.env.NEXT_PUBLIC_CLOUDFRONT_DOMAIN;
-    return domain ? `${domain}/${s3Key}` : null;
+    return `/get-file/${s3Key}`;
   };
 
 

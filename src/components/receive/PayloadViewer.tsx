@@ -39,8 +39,7 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
   const isSecret = useAppSelector((state) => state.privacy.isSecret);
 
   const getCloudFrontUrl = (s3Key: string) => {
-    const domain = process.env.NEXT_PUBLIC_CLOUDFRONT_DOMAIN;
-    return domain ? `${domain}/${s3Key}` : null;
+    return `/get-file/${s3Key}`;
   };
 
   const formatFileSize = (bytes: number) => {
@@ -392,9 +391,12 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
               <>
                 <JSONViewer data={limitedData} filename={payload.name} />
                 {isLimited && (
-                  <div className="mt-4 p-4 border-2 border-zinc-800 bg-zinc-900/50 rounded">
-                    <p className="font-mono text-sm text-zinc-400">
-                      Showing first 20 of {totalCount} {Array.isArray(jsonData) ? 'records' : 'properties'}. Download file to view all data.
+                  <div className="px-4 py-3 bg-zinc-900/30 border-t border-zinc-800 flex items-center justify-center gap-2 mt-0 -mx-3 lg:-mx-6">
+                    <svg className="w-4 h-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <p className="text-xs font-mono text-zinc-400">
+                      Showing {Array.isArray(jsonData) ? 'first' : 'first'} 20 of {totalCount} {Array.isArray(jsonData) ? 'records' : 'properties'}. Download to view all data.
                     </p>
                   </div>
                 )}
@@ -514,7 +516,7 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
           </div>
         </div>
 
-        <div className={`flex-grow overflow-auto ${maxHeight}`}>
+        <div className={`flex-grow overflow-x-hidden overflow-y-auto ${maxHeight}`}>
           {renderPreview()}
         </div>
       </div>

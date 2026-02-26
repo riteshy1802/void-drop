@@ -28,7 +28,7 @@ export const JSONViewer = ({ data, filename, isLimited, totalCount }: JSONViewer
       </div>
 
       {/* Viewer Area */}
-      <div className="p-4 overflow-auto max-h-[70vh] custom-scrollbar font-mono text-sm">
+      <div className="p-4 overflow-x-hidden overflow-y-auto max-h-[70vh] custom-scrollbar font-mono text-sm w-full">
         <JsonView 
           collapsed={2}
           src={data}
