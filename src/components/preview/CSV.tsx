@@ -20,12 +20,28 @@ interface CSVPreviewProps {
 const MAX_ROWS = 100;
 
 export const CSVPreview = ({ content, filename }: CSVPreviewProps) => {
-  const { data, errors } = useMemo(() => {
-    return Papa.parse(content, {
+  const { data, headers, errors } = useMemo(() => {
+    const results = Papa.parse(content.trim(), {
       header: true,
-      skipEmptyLines: true,
+      skipEmptyLines: 'greedy', // Better at ignoring trailing "ghost" rows
       dynamicTyping: true,
+      // This cleans the header names as they are parsed
+      transformHeader: (header) => header.trim(), 
     });
+
+    // Filter out "junk" headers (like _1_2_3... or empty strings)
+    const allHeaders = results.data.length > 0 ? Object.keys(results.data[0] as object) : [];
+    
+    const validHeaders = allHeaders.filter(header => {
+      const isJunk = header.startsWith('_') || header === "" || !header;
+      return !isJunk;
+    });
+
+    return {
+      data: results.data,
+      errors: results.errors,
+      headers: validHeaders
+    };
   }, [content]);
 
   if (errors.length > 0 && data.length === 0) {
@@ -36,7 +52,6 @@ export const CSVPreview = ({ content, filename }: CSVPreviewProps) => {
     );
   }
 
-  const headers = data.length > 0 ? Object.keys(data[0] as object) : [];
   const totalRows = data.length;
   const displayData = data.slice(0, MAX_ROWS);
   const hasMoreRows = totalRows > MAX_ROWS;
@@ -60,7 +75,7 @@ export const CSVPreview = ({ content, filename }: CSVPreviewProps) => {
               {headers.map((header) => (
                 <TableHead 
                   key={header} 
-                  className="text-zinc-400 font-bold uppercase text-[10px] tracking-wider"
+                  className="text-zinc-400 font-bold uppercase text-[10px] tracking-wider whitespace-nowrap"
                 >
                   {header}
                 </TableHead>
@@ -76,7 +91,7 @@ export const CSVPreview = ({ content, filename }: CSVPreviewProps) => {
                 {headers.map((header) => (
                   <TableCell 
                     key={`${index}-${header}`} 
-                    className="text-sm text-zinc-300 font-mono py-2"
+                    className="text-sm text-zinc-300 font-mono py-2 whitespace-nowrap"
                   >
                     {row[header]?.toString() || ""}
                   </TableCell>

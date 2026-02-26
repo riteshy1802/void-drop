@@ -263,7 +263,7 @@ useEffect(() => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center"
+            className="w-full flex items-center justify-center"
           >
             <Loading text={"VERIFYING ACCESS..."}/>
           </motion.div>
@@ -277,7 +277,7 @@ useEffect(() => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center"
+            className="w-full flex items-center justify-center"
           >
             <LoadingScreenAfterCodeInput 
               startTime={extractionStartTime}
