@@ -43,7 +43,7 @@ export default function AudioVideoPlayer({ src, type, filename }: AudioVideoPlay
   const mimeType = getMimeType();
 
   return (
-    <div className="w-full border border-zinc-800 rounded-xl overflow-hidden bg-zinc-950">
+    <div className="w-full border border-zinc-800 rounded-xl bg-zinc-950">
       <MediaPlayer
         // Pass as an object to satisfy Vidstack's loader for Blobs
         src={{ src, type: mimeType }}

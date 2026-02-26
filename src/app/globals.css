@@ -112,3 +112,44 @@ h2,
 [aria-label="Print"] {
   display: none !important;
 }
+
+.vds-audio-layout,
+.vds-video-layout,
+.vds-controls,
+vds-media-player {
+  overflow: visible !important;
+  contain: none !important;
+}
+
+/* 2. Ensure the menu items can breathe */
+.vds-menu-items {
+  /* This ensures the menu stays above other UI elements */
+  z-index: 1000 !important;
+  /* Allow it to overflow the thin audio bar */
+  overflow: visible !important;
+}
+
+/* 3. If the menu is still clipping at the very bottom of your page, 
+      force it to align 'top' so it opens upwards instead of downwards */
+[data-placement^='bottom'] {
+  transform-origin: bottom !important;
+}
+
+.vds-controls {
+  overflow: visible !important;
+}
+
+
+/* All menu items */
+.vds-menu-items {
+  position: fixed !important;
+  z-index: 99999 !important;
+  overflow: visible !important;
+}
+
+/* Prevent parent containers from clipping */
+.vds-menu,
+[data-submenu] {
+  overflow: visible !important;
+  contain: none !important;
+}
