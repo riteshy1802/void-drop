@@ -17,7 +17,7 @@ function SuccessState({ onReset, data }: { onReset: () => void; data?: any }) {
     
     if (!retrievalCode) return null;
     
-    const shareLink = `http://localhost:3000/receive/${retrievalCode}`;
+    const shareLink = `${process.env.NEXT_PUBLIC_APP_URL}receive/${retrievalCode}`;
     const payloadSize = uploadData?.size || 0;
     const integrity = uploadData?.integrity || "VERIFIED";
     const security = uploadData?.security ? "ENCRYPTED" : "UNLOCKED";
