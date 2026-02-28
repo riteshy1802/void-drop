@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { NextRequest } from "next/server";
 import { uploadLimit, retrieveLimit } from "./lib/rateLimit";
 import { nanoid } from "nanoid";
+import logger from "./lib/logger";
 
 const BOT_KEYWORDS = [
   "bot",
@@ -20,12 +21,12 @@ const ALLOWED_ORIGINS = [
 ].filter(Boolean);
 
 export async function proxy(req: NextRequest) {
-    console.log("Running Middleware");
     const userAgent = req.headers.get("user-agent")?.toLowerCase() || "";
     const forwarded = req.headers.get("x-forwarded-for");
     const ip = forwarded?.split(",")[0]?.trim() || "127.0.0.1";
     const origin = req.headers.get("origin");
     const referer = req.headers.get("referer");
+    const { pathname } = req.nextUrl;
   
     // 1. Origin Check for API routes
     if (req.nextUrl.pathname.startsWith("/api/")) {
@@ -37,12 +38,27 @@ export async function proxy(req: NextRequest) {
       );
       
       if (!isValidOrigin && !isValidReferer) {
+        logger.warn({
+          event: 'UNAUTHORIZED_ORIGIN',
+          ip,
+          origin,
+          referer,
+          pathname,
+          status: 'blocked'
+        }, 'Unauthorized origin blocked');
         return NextResponse.json({ message: "Unauthorized origin" }, { status: 403 });
       }
     }
   
     // 2. Bot Check
     if (BOT_KEYWORDS.some(keyword => userAgent.includes(keyword))) {
+      logger.warn({
+        event: 'BOT_BLOCKED',
+        ip,
+        userAgent,
+        pathname,
+        status: 'blocked'
+      }, 'Bot traffic blocked');
       return NextResponse.json({ message: "Automated traffic not allowed." }, { status: 403 });
     }
   
@@ -53,24 +69,79 @@ export async function proxy(req: NextRequest) {
     if (!sid) {
       sid = nanoid(16);
       isNewSid = true;
+      logger.info({
+        event: 'NEW_SESSION_CREATED',
+        sid,
+        ip,
+        status: 'success'
+      }, 'New session ID created');
     }
-  
-    const { pathname } = req.nextUrl;
   
     // 4. Rate Limiting Logic
     if (pathname.startsWith("/api/sender") || pathname.startsWith("/get-file")) {
       const isUpload = pathname.startsWith("/api/sender");
       const limiter = isUpload ? uploadLimit : retrieveLimit;
+      const limitType = isUpload ? 'upload' : 'retrieve';
   
       // Check IP first (The "Shield")
       const ipResult = await limiter.limit(`ip:${ip}`);
+      
+      logger.info({
+        event: 'RATE_LIMIT_CHECK',
+        limitType,
+        checkType: 'ip',
+        ip,
+        pathname,
+        allowed: ipResult.success,
+        limit: ipResult.limit,
+        remaining: ipResult.remaining,
+        resetAt: new Date(ipResult.reset).toISOString(),
+        status: ipResult.success ? 'allowed' : 'blocked'
+      }, `IP rate limit: ${ipResult.success ? 'allowed' : 'blocked'}`);
+      
       if (!ipResult.success) {
+        logger.warn({
+          event: 'RATE_LIMIT_EXCEEDED',
+          limitType,
+          checkType: 'ip',
+          ip,
+          pathname,
+          limit: ipResult.limit,
+          resetAt: new Date(ipResult.reset).toISOString(),
+          status: 'rate_limited'
+        }, 'IP rate limit exceeded');
         return NextResponse.json({ message: "Too many requests. Please try again later." }, { status: 429 });
       }
   
       // Check SID (The "User Tracking")
       const sidResult = await limiter.limit(`sid:${sid}`);
+      
+      logger.info({
+        event: 'RATE_LIMIT_CHECK',
+        limitType,
+        checkType: 'session',
+        sid,
+        ip,
+        pathname,
+        allowed: sidResult.success,
+        limit: sidResult.limit,
+        remaining: sidResult.remaining,
+        resetAt: new Date(sidResult.reset).toISOString(),
+        status: sidResult.success ? 'allowed' : 'blocked'
+      }, `Session rate limit: ${sidResult.success ? 'allowed' : 'blocked'}`);
+      
       if (!sidResult.success) {
+        logger.warn({
+          event: 'RATE_LIMIT_EXCEEDED',
+          limitType,
+          checkType: 'session',
+          sid,
+          ip,
+          pathname,
+          limit: sidResult.limit,
+          resetAt: new Date(sidResult.reset).toISOString(),
+          status: 'rate_limited'
+        }, 'Session rate limit exceeded');
         return NextResponse.json({ message: "You're making requests too quickly. Please slow down and try again." }, { status: 429 });
       }
     }

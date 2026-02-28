@@ -75,6 +75,21 @@ export default function DirectLinkPage({ params }: { params: Promise<{ id: strin
         setExtractionStartTime(Date.now());
         getFileUrl('');
       }
+    },
+    onError: (error: any) => {
+      if (error.response?.status === 404) {
+        toast.error('Upload not found, or shredded.');
+        setTimeout(() => {
+          setIsVerifying(false);
+          router.push('/receive');
+        }, 1500);
+      } else {
+        setIsVerifying(false);
+        toast.error('Verification failed. Please try again.', {
+          duration: 3000
+        });
+        setTimeout(() => router.push('/receive'), 2000);
+      }
     }
   });
 

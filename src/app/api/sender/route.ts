@@ -5,12 +5,18 @@ import { UploadService } from "@/services/uploads/service";
 import { encryptCode, generatePerfectlySecureCode, hashPassword } from "@/lib/en-de-cryption";
 import { UploadStatus } from "../../../../generated/prisma/enums";
 import { detectFileType } from "@/lib/detectFileType";
+import logger from "@/lib/logger";
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
+    let fileName: string = '';
+    let fileSize: number = 0;
     try {
-        const { fileName, fileSize, mimeType, type, password } = await req.json();
+        const body = await req.json();
+        fileName = body.fileName;
+        fileSize = body.fileSize;
+        const { mimeType, type, password } = body;
 
         // Detect proper file type from filename and MIME type
         const detectedType = detectFileType(fileName, mimeType);
@@ -38,6 +44,17 @@ export async function POST(req: Request) {
             code: encryptedCode,
         });
 
+        logger.info({
+            event: 'UPLOAD_RECORD_CREATED',
+            uploadId: result.id,
+            fileName,
+            fileSize,
+            fileType: detectedType,
+            mimeType,
+            isPasswordProtected: !!password,
+            status: 'success'
+        }, 'Upload record created successfully');
+
         return NextResponse.json({
             type: "success",
             message: "Record created successfully",
@@ -48,14 +65,23 @@ export async function POST(req: Request) {
             }
         });
     } catch (error) {
-        console.error("Failed to generate drop link:", error);
+        logger.error({
+            event: 'UPLOAD_RECORD_CREATION_FAILED',
+            error: error instanceof Error ? error.message : 'Unknown error',
+            fileName,
+            fileSize,
+            status: 'error'
+        }, 'Failed to generate drop link');
         return NextResponse.json({ type: "error", message: "Failed to generate drop link" }, { status: 500 });
     }
 }
 
 export async function PUT(req:Request){
+    let id: string | undefined;
     try {
-        const {id, fields, values} = await req.json();
+        const body = await req.json();
+        id = body.id;
+        const { fields, values } = body;
         if (!id || !fields || !values || fields.length !== values.length) {
             return NextResponse.json({ 
                 type: "error", 
@@ -67,6 +93,14 @@ export async function PUT(req:Request){
             return acc;
         }, {});
         const result = await UploadService.updateUploadStatus(id, updatePayload);
+        
+        logger.info({
+            event: 'UPLOAD_STATUS_UPDATED',
+            uploadId: id,
+            updatedFields: fields,
+            status: 'success'
+        }, 'Upload status updated successfully');
+
         return NextResponse.json({ 
             type: "success", 
             message: "Record updated successfully",
@@ -77,7 +111,12 @@ export async function PUT(req:Request){
             }
         }, { status: 200 });
     } catch (error) {
-        console.error("Failed to update the status of record:", error);
+        logger.error({
+            event: 'UPLOAD_STATUS_UPDATE_FAILED',
+            uploadId: id,
+            error: error instanceof Error ? error.message : 'Unknown error',
+            status: 'error'
+        }, 'Failed to update upload status');
         return NextResponse.json({ type: "error", message: "" }, { status: 500 });
     }
 }
