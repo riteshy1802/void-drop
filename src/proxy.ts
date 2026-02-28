@@ -14,7 +14,7 @@ const BOT_KEYWORDS = [
   "scoutjet",
 ];
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
     console.log("Running Middleware");
     const userAgent = req.headers.get("user-agent")?.toLowerCase() || "";
     const forwarded = req.headers.get("x-forwarded-for");
