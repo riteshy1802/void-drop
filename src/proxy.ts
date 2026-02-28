@@ -14,18 +14,39 @@ const BOT_KEYWORDS = [
   "scoutjet",
 ];
 
+const ALLOWED_ORIGINS = [
+  process.env.NEXT_PUBLIC_APP_URL || '',
+  ...(process.env.NODE_ENV !== 'production' ? ['http://localhost:3000', 'http://127.0.0.1:3000'] : []),
+].filter(Boolean);
+
 export async function proxy(req: NextRequest) {
     console.log("Running Middleware");
     const userAgent = req.headers.get("user-agent")?.toLowerCase() || "";
     const forwarded = req.headers.get("x-forwarded-for");
     const ip = forwarded?.split(",")[0]?.trim() || "127.0.0.1";
+    const origin = req.headers.get("origin");
+    const referer = req.headers.get("referer");
   
-    // 1. Bot Check
+    // 1. Origin Check for API routes
+    if (req.nextUrl.pathname.startsWith("/api/")) {
+      const isValidOrigin = !origin || ALLOWED_ORIGINS.some(allowed => 
+        origin === allowed || origin.startsWith(allowed)
+      );
+      const isValidReferer = !referer || ALLOWED_ORIGINS.some(allowed => 
+        referer.startsWith(allowed)
+      );
+      
+      if (!isValidOrigin && !isValidReferer) {
+        return NextResponse.json({ message: "Unauthorized origin" }, { status: 403 });
+      }
+    }
+  
+    // 2. Bot Check
     if (BOT_KEYWORDS.some(keyword => userAgent.includes(keyword))) {
       return NextResponse.json({ message: "Automated traffic not allowed." }, { status: 403 });
     }
   
-    // 2. Cookie / SID Logic
+    // 3. Cookie / SID Logic
     let sid = req.cookies.get("void_sid")?.value;
     let isNewSid = false;
   
@@ -36,7 +57,7 @@ export async function proxy(req: NextRequest) {
   
     const { pathname } = req.nextUrl;
   
-    // 3. Rate Limiting Logic
+    // 4. Rate Limiting Logic
     if (pathname.startsWith("/api/sender") || pathname.startsWith("/get-file")) {
       const isUpload = pathname.startsWith("/api/sender");
       const limiter = isUpload ? uploadLimit : retrieveLimit;
@@ -54,14 +75,14 @@ export async function proxy(req: NextRequest) {
       }
     }
   
-    // 4. Response Finalization
+    // 5. Response Finalization
     const res = NextResponse.next();
   
     // If we generated a new SID, attach it to the successful response
     if (isNewSid) {
       res.cookies.set("void_sid", sid, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production', // Set to false if testing on local http (non-https)
+        secure: process.env.NODE_ENV === 'production',
         sameSite: "lax",
         maxAge: 60 * 60 * 24 * 30,
       });
