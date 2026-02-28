@@ -69,3 +69,12 @@ export async function middleware(req: NextRequest) {
   
     return res;
 }
+
+export const config = {
+  matcher: [
+    '/api/sender/:path*',
+    '/get-file/:path*',
+    '/receive/:path*',
+    '/((?!_next/static|_next/image|favicon.ico).*)',
+  ],
+};

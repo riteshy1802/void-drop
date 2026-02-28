@@ -2,7 +2,6 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   async rewrites() {
-    // Access the variable from your .env.local
     const cloudFrontDomain = process.env.NEXT_PUBLIC_CLOUDFRONT_DOMAIN;
 
     if (!cloudFrontDomain) {
@@ -12,7 +11,6 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/get-file/:path*",
-        // Use a template literal to inject the variable
         destination: `${cloudFrontDomain}/:path*`,
       },
     ];
