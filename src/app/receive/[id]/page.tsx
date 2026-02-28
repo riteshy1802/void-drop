@@ -165,7 +165,13 @@ export default function DirectLinkPage({ params }: { params: Promise<{ id: strin
         }
     },
     onError:(error: any)=>{
-        if (error.response?.status === 429) {
+        if (error.response?.status === 403) {
+          const message = error.response?.data?.message || "Access denied to file";
+          toast.error(message);
+          setTimeout(() => {
+            router.push('/receive');
+          }, 2000);
+        } else if (error.response?.status === 429) {
           toast.error(error.response?.data?.message || "Too many requests. Please try again later.");
           setTimeout(() => router.push('/receive'), 2000);
         } else {
