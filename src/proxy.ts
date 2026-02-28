@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { NextRequest } from "next/server";
 import { uploadLimit, retrieveLimit } from "./lib/rateLimit";
-import { nanoid } from "nanoid";
-import logger from "./lib/logger";
+import { edgeLogger as logger } from "./lib/edge-logger"
 
 const BOT_KEYWORDS = [
   "bot",
@@ -67,7 +66,7 @@ export async function proxy(req: NextRequest) {
     let isNewSid = false;
   
     if (!sid) {
-      sid = nanoid(16);
+      sid = crypto.randomUUID().replace(/-/g, '').substring(0, 16);
       isNewSid = true;
       logger.info({
         event: 'NEW_SESSION_CREATED',
