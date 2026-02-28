@@ -1,12 +1,9 @@
-const isEdge = typeof (globalThis as any).EdgeRuntime !== 'undefined';
-
-const sendToLoki = async (data: any, level: string) => {
-  if (!process.env.GRAFANA_LOKI_URL || !process.env.GRAFANA_USER_ID || !process.env.GRAFANA_TOKEN) {
-    return;
-  }
-
-  try {
-    const timestamp = Date.now() * 1000000; // nanoseconds
+const sendToLoki = (data: any, level: string) => {
+    if (!process.env.GRAFANA_LOKI_URL || !process.env.GRAFANA_USER_ID || !process.env.GRAFANA_TOKEN) {
+      return;
+    }
+  
+    const timestamp = Date.now() * 1000000;
     const logEntry = {
       streams: [{
         stream: {
@@ -17,41 +14,32 @@ const sendToLoki = async (data: any, level: string) => {
         values: [[timestamp.toString(), JSON.stringify({ ...data, level })]]
       }]
     };
-
-    await fetch(`${process.env.GRAFANA_LOKI_URL}/loki/api/v1/push`, {
+  
+    // Fire and forget - don't await
+    fetch(`${process.env.GRAFANA_LOKI_URL}/loki/api/v1/push`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Basic ${btoa(`${process.env.GRAFANA_USER_ID}:${process.env.GRAFANA_TOKEN}`)}`
+        'Authorization': `Basic ${Buffer.from(`${process.env.GRAFANA_USER_ID}:${process.env.GRAFANA_TOKEN}`).toString('base64')}`
       },
       body: JSON.stringify(logEntry)
-    });
-  } catch (error) {
-    // Silent fail - don't break middleware
-    console.error('Loki push failed:', error);
-  }
-};
-
-export const edgeLogger = {
-  info: (data: any, msg?: string) => {
-    const logData = { ...data, msg };
-    if (isEdge) {
+    }).catch((e) => console.error('Loki failed:', e));
+  };
+  
+  export const edgeLogger = {
+    info: (data: any, msg?: string) => {
+      const logData = { ...data, msg };
       console.log(JSON.stringify({ ...logData, level: 'info' }));
-      sendToLoki(logData, 'info').catch(() => {});
-    }
-  },
-  warn: (data: any, msg?: string) => {
-    const logData = { ...data, msg };
-    if (isEdge) {
+      sendToLoki(logData, 'info');
+    },
+    warn: (data: any, msg?: string) => {
+      const logData = { ...data, msg };
       console.warn(JSON.stringify({ ...logData, level: 'warn' }));
-      sendToLoki(logData, 'warn').catch(() => {});
-    }
-  },
-  error: (data: any, msg?: string) => {
-    const logData = { ...data, msg };
-    if (isEdge) {
+      sendToLoki(logData, 'warn');
+    },
+    error: (data: any, msg?: string) => {
+      const logData = { ...data, msg };
       console.error(JSON.stringify({ ...logData, level: 'error' }));
-      sendToLoki(logData, 'error').catch(() => {});
+      sendToLoki(logData, 'error');
     }
-  }
-};
+};  
