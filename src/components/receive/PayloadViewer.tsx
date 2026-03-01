@@ -516,7 +516,7 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
           </div>
         </div>
 
-        <div className={`flex-grow overflow-x-hidden overflow-y-auto ${maxHeight}`}>
+        <div style={{ overflow: 'visible' }} className="flex-grow">
           {renderPreview()}
         </div>
       </div>
