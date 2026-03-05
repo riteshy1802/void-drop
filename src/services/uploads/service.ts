@@ -2,7 +2,7 @@
 // Contains all the Database operations NO CONTROLLERS! 
 
 import prisma from "@/lib/prisma";
-import { UploadStatus, UploadType } from "../../../generated/prisma/enums";
+import { UploadStatus, UploadType, BucketName, SCAN_RESULT } from "../../../generated/prisma/enums";
 import { MetricsService } from "../metrics/service";
 import { s3Service } from "@/aws/s3";
 import { verifyPassword } from "@/lib/en-de-cryption";
@@ -18,6 +18,8 @@ export const UploadService = {
         status: UploadStatus;
         expires_at: Date;
         content_hash?: string | null;
+        bucket_name: BucketName
+        scan_result: SCAN_RESULT
         code: string;
       }) {
         try {

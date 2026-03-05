@@ -204,7 +204,7 @@ useEffect(() => {
       setTimeout(() => {
         checkStep();
         setHasVerified(true);
-      }, 1500);
+      }, 1000);
     }
   }, [unwrappedParams.id, hasVerified]);
 

@@ -1,6 +1,7 @@
 import { randomBytes } from 'crypto';
 import { createCipheriv, createDecipheriv } from 'crypto';
 import bcrypt from 'bcryptjs';
+import { encryptText } from './crypto-server';
 
 const SALT_ROUNDS = 10;
 
@@ -72,4 +73,18 @@ export async function hashPassword(password: string): Promise<string> {
  */
 export async function verifyPassword(password: string, hash:string){
   return await bcrypt.compare(password, hash);
+}
+
+/**
+ * Encrypts the password hash before storing in database using ENCRYPTION_KEY_PASS
+ */
+export function encryptPasswordHash(hash: string): string {
+  return encryptText(hash, process.env.ENCRYPTION_KEY_PASS || '');
+}
+
+/**
+ * Encrypts the S3 key before storing in database using ENCRYPTION_KEY_S3
+ */
+export function encryptS3Key(s3Key: string): string {
+  return encryptText(s3Key, process.env.ENCRYPTION_KEY_S3 || '');
 }

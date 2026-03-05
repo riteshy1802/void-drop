@@ -45,6 +45,7 @@ export default function ReceivePage() {
 
     // Show loader for 1.5 seconds before navigating
     // setTimeout(() => {
+    console.log("Going to retrieve!");
     router.push(`/receive/${retrieveCode}`);
     // }, 2000);
   };

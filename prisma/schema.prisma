@@ -38,12 +38,25 @@ enum UploadType {
     EXECUTABLE      // .exe, .bin, .dmg (High-risk payloads)
     DATABASE_SQL    // .sql dumps or migration scripts
     UNKNOWN_BINARY  // Unclassified data
-} 
+}
 
 enum UploadStatus{
     PENDING
     FAILED
     COMPLETED
+}
+
+enum BucketName{
+    void
+    cleanvoid
+    suspiciousvoid
+}
+
+enum SCAN_RESULT{
+    SCANNING
+    SAFE
+    INFECTED
+    ERROR
 }
 
 model Upload {
@@ -54,6 +67,8 @@ model Upload {
   status       UploadStatus @default(PENDING)
   code         String     @unique // This will be encrypted by us.
   s3_key       String     @unique
+  bucket_name  BucketName @default(void)
+  scan_result  SCAN_RESULT @default(SCANNING)
   content_hash String?    // Hashed passphrase for retrieval logic, this is the password the user adds during the privacy
   mime_type    String
   expires_at   DateTime
