@@ -1960,18 +1960,6 @@ SOFTWARE.
 
 ---
 
-## 🙏 Acknowledgments
-
-- **Next.js Team**: For the amazing framework
-- **Vercel**: For seamless deployment
-- **AWS**: For reliable infrastructure
-- **Upstash**: For serverless Redis
-- **Grafana**: For observability tools
-- **Prisma**: For type-safe database access
-- **Open Source Community**: For incredible libraries
-
----
-
 ## 📞 Support
 
 Need help? Reach out:
