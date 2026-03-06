@@ -8,11 +8,13 @@ interface ProgressBarProps {
 const ProgressBar = ({ progress }: ProgressBarProps) => {
   const isSecret = useAppSelector((state) => state.privacy.isSecret);
   const accentColor = isSecret ? "#FF007A" : "#CCFF00";
+  const isReceive = window.location.href.includes("receive");
+  const progressLabel = isReceive ? "RETRIEVAL_PROGRESS" : "TRANSFER_PROGRESS";
 
   return (
     <div className="w-full max-w-md mt-6">
       <div className="flex justify-between items-center mb-2">
-        <span className="text-xs font-mono font-bold" style={{ color: accentColor }}>TRANSFER_PROGRESS</span>
+        <span className="text-xs font-mono font-bold" style={{ color: accentColor }}>{progressLabel}</span>
         <span className="text-lg font-black font-mono" style={{ color: accentColor }}>{progress}%</span>
       </div>
       <div className="relative h-6 bg-zinc-900 border-2 border-white overflow-hidden">

@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Shield, Zap, FileUp, Type, Eye, EyeOff, ChevronRight, X, File as FileIcon } from "lucide-react";
+import { Shield, Zap, FileUp, Type, Eye, EyeOff, ChevronRight, X, File as FileIcon, RotateCcw } from "lucide-react";
 import TabButton from "@/components/reusable/TabButton";
 import SuccessState from "@/components/success/SuccessState";
 import { Tooltip } from 'react-tooltip';
@@ -35,11 +35,16 @@ export default function VoidDrop() {
   const [uploadMessage, setUploadMessage] = useState("UPLOADING");
   const [isCheckingFile, setIsCheckingFile] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
   const MAX_CHARS = Number(process.env.NEXT_PUBLIC_MAX_CHARS);
   const MAX_FILE_SIZE = Number(process.env.NEXT_PUBLIC_MAX_FILE_SIZE); // 10MB
   const loadingRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const queryclient = useQueryClient();
+
+  useEffect(() => {
+    setIsMobile(window.innerWidth < 640);
+  }, []);
 
   const {mutate:uploadFile} = useMutation({
     mutationFn:async({file, password}: {file:File, password?: string})=>{
@@ -72,7 +77,7 @@ export default function VoidDrop() {
       return {data: {code: result.code, ...response?.data.data}};
     },
     onSuccess: (data) => {
-      console.log('Upload result:', data);
+      // console.log('Upload result:', data);
       setUploadResponse(data);
       setIsUploading(false);
       setIsSubmitted(true);
@@ -196,25 +201,25 @@ export default function VoidDrop() {
       animate={{ x: 0 }}
       exit={{ x: '-100%' }}
       transition={{ type: "spring", damping: 20 }}
-      className={`flex flex-col pb-20 items-center pt-20 p-4 transition-colors overflow-x-hidden ${isSecret ? "bg-[#0a0005]" : ""}`}
+      className={`flex flex-col pb-20 items-center pt-12 sm:pt-20 p-2 sm:p-4 transition-colors overflow-x-hidden ${isSecret ? "bg-[#0a0005]" : ""}`}
     >
       {/* Scanline Overlay for Secret Mode */}
       {isSecret && (
         <div className="pointer-events-none fixed inset-0 z-50 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_2px,3px_100%] animate-pulse" />
       )}
 
-      <div className="w-full max-w-5xl z-10 px-4">
-        <header className="mb-8 flex justify-between items-end flex-wrap gap-4">
+      <div className="w-full max-w-5xl z-10 px-2 sm:px-4">
+        <header className="mb-10 sm:mb-8 flex justify-between items-end flex-wrap gap-3 sm:gap-4">
           <div>
             <div className="flex relative">
-              <h1 className="text-4xl sm:text-6xl font-black tracking-tighter leading-none">
+              <h1 className="text-3xl sm:text-4xl md:text-6xl font-black tracking-tighter leading-none">
                 VOID<span className={isSecret ? "text-[#FF007A]" : "text-[#CCFF00]"}>-DROP</span>
               </h1>
               <div className="absolute">
                 <Character/>
               </div>
             </div>
-            <p className="font-mono text-[10px] sm:text-xs mt-2 uppercase tracking-widest opacity-70">
+            <p className="font-mono text-[9px] sm:text-[10px] md:text-xs mt-2 uppercase tracking-widest opacity-70">
               {isSecret ? "PROTOCOL: CLASSIFIED" : "Secure Temporary Payload Delivery"}
             </p>
           </div>
@@ -224,25 +229,25 @@ export default function VoidDrop() {
               data-tooltip-content={!isSecret ? "Privacy mode" : "Public Mode"}
               data-tooltip-place="top"
               onClick={() => dispatch(toggleSecret())}
-              className={`p-2 border-2 cursor-pointer transition-all ${isSecret ? "border-[#FF007A] text-[#FF007A] shadow-[2px_2px_0px_#FF007A]" : "border-white opacity-50"}`}
+              className={`p-1.5 sm:p-2 border sm:border-2 cursor-pointer transition-all ${isSecret ? "border-[#FF007A] text-[#FF007A] shadow-[2px_2px_0px_#FF007A]" : "border-white opacity-50"}`}
             >
-              <Shield size={20} />
+              <Shield size={16} className="sm:w-5 sm:h-5" />
             </button>
             <button
               onClick={() => router.push('/receive')}
-              className={`px-3 py-2 border-2 cursor-pointer transition-all flex items-center gap-2 font-mono text-xs font-bold ${isSecret ? "border-[#FF007A] hover:bg-[#FF007A]" : "border-[#CCFF00] hover:bg-[#CCFF00] hover:text-black"}`}
+              className={`px-2 sm:px-3 py-1.5 sm:py-2 border sm:border-2 cursor-pointer transition-all flex items-center gap-1 sm:gap-2 font-mono text-[10px] sm:text-xs font-bold ${isSecret ? "border-[#FF007A] hover:bg-[#FF007A]" : "border-[#CCFF00] hover:bg-[#CCFF00] hover:text-black"}`}
             >
-              RETRIEVE <ChevronRight size={16} />
+              RETRIEVE <ChevronRight size={14} className="sm:w-4 sm:h-4" />
             </button>
             <Tooltip id="my-tooltip" />
           </div>
         </header>
 
         <motion.div
-          className={`brutalist-card transition-colors duration-300 ${isSecret ? "border-[#FF007A] shadow-[#FF007A]" : "border-white shadow-[#CCFF00]"} p-4 sm:p-6`}
+          className={`brutalist-card transition-colors duration-300 ${isSecret ? "border-[#FF007A] shadow-[#FF007A]" : "border-white shadow-[#CCFF00]"} !p-4 sm:!p-3 md:!p-4 lg:!p-6`}
         >
               {/* Tabs */}
-              <div className="flex gap-0 mb-6 flex-wrap">
+              <div className="flex gap-0 mb-4 sm:mb-6 flex-wrap">
                 <TabButton
                   active={mode === "text"}
                   onClick={() => setMode("text")}
@@ -374,32 +379,32 @@ export default function VoidDrop() {
                             </div>
                           </motion.div>
                         )}
-                        <div draggable={false} className="flex items-center justify-between gap-3 relative z-10">
-                          <div className="flex items-start gap-3 flex-1 min-w-0">
+                        <div draggable={false} className="flex items-center justify-between gap-2 sm:gap-3 relative z-10">
+                          <div className="flex items-start gap-2 sm:gap-3 flex-1 min-w-0">
                             <motion.div 
                               whileHover={{ rotate: [0, -5, 5, 0] }}
                               transition={{ duration: 0.3 }}
-                              className={`p-3 border-2 transition-all ${
+                              className={`p-2 sm:p-3 border sm:border-2 transition-all ${
                                 isSecret ? "border-[#FF007A] bg-[#FF007A]/10" : "border-[#CCFF00] bg-[#CCFF00]/10"
                               }`}
                             >
-                              <FileIcon size={24} className={isSecret ? "text-[#FF007A]" : "text-[#CCFF00]"} />
+                              <FileIcon size={20} className={`sm:w-6 sm:h-6 ${isSecret ? "text-[#FF007A]" : "text-[#CCFF00]"}`} />
                             </motion.div>
                             <div className="flex-1 min-w-0">
-                              <p className="font-mono font-bold text-sm truncate">{uploadedFile.name}</p>
-                              <p className="font-mono text-xs opacity-50 mt-1">{formatFileSize(uploadedFile.size)}</p>
-                              <p className="font-mono text-[10px] opacity-30 mt-1 uppercase">{uploadedFile.type || 'Unknown type'}</p>
+                              <p className="font-mono font-bold text-xs sm:text-sm truncate">{uploadedFile.name}</p>
+                              <p className="font-mono text-[10px] sm:text-xs opacity-50 mt-1">{formatFileSize(uploadedFile.size)}</p>
+                              <p className="font-mono text-[9px] sm:text-[10px] opacity-30 mt-1 uppercase">{uploadedFile.type || 'Unknown type'}</p>
                             </div>
                           </div>
                           <div className="flex items-center justify-end">
-                            <div className="mr-3">
+                            <div className="mr-2 sm:mr-3">
                               {isCheckingFile && (
-                                <p className="font-mono text-xs text-yellow-500 mt-1 flex items-center gap-1">
-                                  <span className="animate-spin">⏳</span> Checking content...
+                                <p className="font-mono text-[10px] sm:text-xs text-yellow-500 mt-1 flex items-center gap-1">
+                                  <span className="animate-spin"><RotateCcw size={12} className="sm:w-[14px] sm:h-[14px]"/></span> Checking...
                                 </p>
                               )}
                               {fileError && (
-                                <p className={`font-mono text-xs mt-1 ${isSecret ? "text-[#FF007A]" : "text-red-500"}`}>
+                                <p className={`font-mono text-[10px] sm:text-xs mt-1 ${isSecret ? "text-[#FF007A]" : "text-red-500"}`}>
                                   {fileError}
                                 </p>
                               )}
@@ -409,13 +414,13 @@ export default function VoidDrop() {
                                 e.stopPropagation();
                                 setUploadedFile(null);
                               }}
-                              className={`p-2 cursor-pointer border-2 transition-all hover:scale-110 hover:rotate-90 ${
+                              className={`p-1.5 sm:p-2 cursor-pointer border sm:border-2 transition-all hover:scale-110 hover:rotate-90 ${
                                 isSecret
                                   ? "border-[#FF007A] text-[#FF007A] hover:bg-[#FF007A] hover:text-white"
                                   : "border-[#CCFF00] text-[#CCFF00] hover:bg-[#CCFF00] hover:text-black"
                               }`}
                             >
-                              <X size={16} />
+                              <X size={14} className="sm:w-4 sm:h-4" />
                             </button>
                           </div>
                         </div>
@@ -430,27 +435,27 @@ export default function VoidDrop() {
                 <motion.div
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
-                  className="mt-6"
+                  className="mt-4 sm:mt-6"
                 >
-                  <label className="text-xs sm:text-sm font-mono font-bold mb-3 block text-[#FF007A]">ENCRYPTION PASSWORD</label>
+                  <label className="text-[10px] sm:text-xs md:text-sm font-mono font-bold mb-2 sm:mb-3 block text-[#FF007A]">ENCRYPTION PASSWORD</label>
                   <div className="relative">
                     <input
                       type={showPassword ? "text" : "password"}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="SET DECRYPTION KEY (REQUIRED)"
-                      className="w-full bg-zinc-900 border-2 border-[#FF007A] p-3 sm:p-4 pr-12 font-mono text-xs sm:text-sm text-white focus:outline-none focus:border-[#FF007A] focus:shadow-[4px_4px_0px_#FF007A] transition-all"
+                      className="w-full bg-zinc-900 border sm:border-2 border-[#FF007A] p-2 sm:p-3 md:p-4 pr-10 sm:pr-12 font-mono text-[10px] sm:text-xs md:text-sm text-white focus:outline-none focus:border-[#FF007A] focus:shadow-[2px_2px_0px_#FF007A] sm:focus:shadow-[4px_4px_0px_#FF007A] transition-all"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#FF007A] hover:scale-110 transition-transform cursor-pointer"
+                      className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 text-[#FF007A] hover:scale-110 transition-transform cursor-pointer"
                     >
-                      {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                      {showPassword ? <EyeOff size={16} className="sm:w-5 sm:h-5" /> : <Eye size={16} className="sm:w-5 sm:h-5" />}
                     </button>
                   </div>
                   {!password.trim() && (
-                    <p className="text-xs font-mono text-[#FF007A] mt-2 opacity-70">* Password required to upload in privacy mode</p>
+                    <p className="text-[10px] sm:text-xs font-mono text-[#FF007A] mt-2 opacity-70">* Password required to upload in privacy mode</p>
                   )}
                 </motion.div>
               )}
@@ -461,9 +466,9 @@ export default function VoidDrop() {
             whileTap={!(isUploading || (isSecret && !password.trim()) || (mode === "file" && !uploadedFile)) ? { scale: 0.98 } : {}}
             onClick={handleSend}
             disabled={isUploading || (isSecret && !password.trim()) || (mode === "file" && (!uploadedFile || isCheckingFile || !!fileError)) || (mode === "text" && (!content.trim() || content.length > MAX_CHARS))}
-            className={`w-full mt-6 py-3 sm:py-4 cursor-pointer font-black text-lg sm:text-xl flex items-center justify-center gap-3 transition-all ${isSecret ? "bg-[#FF007A] text-white" : "bg-[#CCFF00] text-black"} disabled:opacity-50 disabled:cursor-not-allowed`}
+            className={`w-full mt-4 sm:mt-6 py-2.5 sm:py-3 md:py-4 cursor-pointer font-black text-base sm:text-lg md:text-xl flex items-center justify-center gap-2 sm:gap-3 transition-all ${isSecret ? "bg-[#FF007A] text-white" : "bg-[#CCFF00] text-black"} disabled:opacity-50 disabled:cursor-not-allowed`}
           >
-            UPLOAD {mode == 'text' ? "TEXT" : "FILE"} <Zap size={20} className="sm:w-6 sm:h-6" fill="currentColor" />
+            UPLOAD {mode == 'text' ? "TEXT" : "FILE"} <Zap size={18} className="sm:w-5 sm:h-5 md:w-6 md:h-6" fill="currentColor" />
           </motion.button>
         </motion.div>
 
@@ -475,18 +480,18 @@ export default function VoidDrop() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              className="mt-8 mb-20 flex flex-col items-center justify-center"
+              className="mt-6 sm:mt-8 mb-12 sm:mb-20 flex flex-col items-center justify-center px-4"
             >
               <HyperSpeedLoader />
               <ProgressBar progress={uploadProgress} />
               <motion.p
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="mt-8 text-xl sm:text-2xl font-black tracking-tight text-center px-4"
+                className="mt-6 sm:mt-8 text-lg sm:text-xl md:text-2xl font-black tracking-tight text-center"
               >
                 <span className={isSecret ? "text-[#FF007A]" : "text-[#CCFF00]"}>{uploadMessage}</span> TO THE VOID...
               </motion.p>
-              <p className="text-xs font-mono mt-2 opacity-50">Vibes: immaculate ✨</p>
+              <p className="text-[10px] sm:text-xs font-mono mt-2 opacity-50">Vibes: immaculate ✨</p>
             </motion.div>
           )}
         </AnimatePresence>
@@ -520,13 +525,14 @@ export default function VoidDrop() {
             style: {
               background: '#000',
               color: '#fff',
-              border: '3px solid #fff',
+              border: '2px solid #fff',
               borderRadius: '0',
-              padding: '16px 24px',
+              padding: '12px 16px',
               fontFamily: 'JetBrains Mono, monospace',
               fontWeight: 'bold',
-              minWidth: '300px',
-              boxShadow: isSecret ? '4px 4px 0px #FF007A' : '4px 4px 0px #CCFF00',
+              fontSize: isMobile ? '12px' : '16px',
+              minWidth: '250px',
+              boxShadow: isSecret ? '3px 3px 0px #FF007A' : '3px 3px 0px #CCFF00',
             },
           }}
         />

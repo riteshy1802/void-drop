@@ -55,10 +55,10 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
   useEffect(() => {
     const fetchContent = async () => {
       try {
-        console.log('=== FETCH CONTENT START ===');
-        console.log('Password received:', password);
-        console.log('Password length:', password?.length);
-        console.log('isSecret:', isSecret);
+        // console.log('=== FETCH CONTENT START ===');
+        // console.log('Password received:', password);
+        // console.log('Password length:', password?.length);
+        // console.log('isSecret:', isSecret);
         
         const fileUrl = getCloudFrontUrl(payload.s3_key);
         if (!fileUrl) return;
@@ -66,14 +66,14 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
         const response = await fetch(fileUrl);
         let blob = await response.blob();
         
-        console.log('Fetched blob:', { size: blob.size, type: blob.type });
+        // console.log('Fetched blob:', { size: blob.size, type: blob.type });
         
         // Decrypt if password is provided
         if (isSecret && password) {
           try {
-            console.log('Starting decryption...');
+            // console.log('Starting decryption...');
             blob = await decryptFile(blob, password);
-            console.log('Decryption successful, new blob size:', blob.size);
+            // console.log('Decryption successful, new blob size:', blob.size);
             
             // Detect MIME type from filename if payload.mime_type is generic
             let mimeType = payload.mime_type;
@@ -98,26 +98,26 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
             
             // Recreate blob with correct MIME type after decryption
             blob = new Blob([blob], { type: mimeType });
-            console.log('Blob recreated with MIME type:', mimeType);
+            // console.log('Blob recreated with MIME type:', mimeType);
           } catch (decryptError) {
-            console.error('Decryption error:', decryptError);
+            // console.error('Decryption error:', decryptError);
             toast.error('Failed to decrypt file');
             return;
           }
         } else {
-          console.log('Skipping decryption - isSecret:', isSecret, 'password:', !!password);
+          // console.log('Skipping decryption - isSecret:', isSecret, 'password:', !!password);
         }
         
         const url = URL.createObjectURL(blob);
         setBlobUrl(url);
-        console.log('Blob URL created for type:', payload.type);
+        // console.log('Blob URL created for type:', payload.type);
 
         if (needsTextContent(payload.type)) {
           const text = await blob.text();
           setContent(text);
         }
       } catch (error) {
-        console.error('Failed to fetch content:', error);
+        // console.error('Failed to fetch content:', error);
         toast.error('Failed to load content');
       }
     };
@@ -251,9 +251,9 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
       );
     }
 
-    console.log('=== RENDER PREVIEW ===');
-    console.log('payload.type:', payload.type);
-    console.log('blobUrl:', blobUrl);
+    // console.log('=== RENDER PREVIEW ===');
+    // console.log('payload.type:', payload.type);
+    // console.log('blobUrl:', blobUrl);
 
     // Detect type from filename if needed
     let fileType = payload.type;
@@ -299,10 +299,10 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
         '7z': 'ARCHIVED_BLOB',
       };
       fileType = ext ? (typeMap[ext] || fileType) : fileType;
-      console.log('Detected file type from extension:', fileType);
+      // console.log('Detected file type from extension:', fileType);
     }
 
-    console.log('Final fileType for switch:', fileType);
+    // console.log('Final fileType for switch:', fileType);
 
     switch (fileType) {
       case 'RAW_TEXT':
@@ -326,11 +326,11 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
         return blobUrl ? <ImagePreview src={blobUrl} filename={payload.name} type={fileType as any} /> : null;
       
       case 'AUDIO_PAYLOAD':
-        console.log('=== AUDIO RENDERING ===');
-        console.log('blobUrl:', blobUrl);
-        console.log('filename:', payload.name);
+        // console.log('=== AUDIO RENDERING ===');
+        // console.log('blobUrl:', blobUrl);
+        // console.log('filename:', payload.name);
         if (!blobUrl) {
-          console.log('No blobUrl available for audio');
+          // console.log('No blobUrl available for audio');
           return (
             <div className="flex flex-col items-center justify-center h-64 gap-4">
               <Loader2 className="animate-spin text-lime" size={48} />
@@ -338,11 +338,11 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
             </div>
           );
         }
-        console.log('Rendering AudioVideoPlayer for AUDIO');
+        // console.log('Rendering AudioVideoPlayer for AUDIO');
         return <AudioVideoPlayer src={blobUrl} type="AUDIO" filename={payload.name} />;
       
       case 'VIDEO_CLIP':
-        console.log('Rendering AudioVideoPlayer for VIDEO');
+        // console.log('Rendering AudioVideoPlayer for VIDEO');
         return blobUrl ? <AudioVideoPlayer src={blobUrl} type="VIDEO" filename={payload.name} /> : null;
       
       case 'DATA_STRUCTURE':
@@ -361,8 +361,8 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
             let isLimited = false;
             let totalCount = 0;
             
-            console.log('JSON Data Type:', Array.isArray(jsonData) ? 'Array' : typeof jsonData);
-            console.log('JSON Data:', jsonData);
+            // console.log('JSON Data Type:', Array.isArray(jsonData) ? 'Array' : typeof jsonData);
+            // console.log('JSON Data:', jsonData);
             
             // Limit arrays to first 20 items
             if (Array.isArray(jsonData)) {
@@ -370,7 +370,7 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
               if (jsonData.length > 20) {
                 limitedData = jsonData.slice(0, 20);
                 isLimited = true;
-                console.log('Limited array from', totalCount, 'to 20 items');
+                // console.log('Limited array from', totalCount, 'to 20 items');
               }
             } else if (typeof jsonData === 'object' && jsonData !== null) {
               // For objects, limit the number of keys
@@ -383,7 +383,7 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
                   limitedData[key] = jsonData[key];
                 });
                 isLimited = true;
-                console.log('Limited object from', totalCount, 'to 20 keys');
+                // console.log('Limited object from', totalCount, 'to 20 keys');
               }
             }
             
@@ -458,16 +458,16 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
 
   return (
     <>
-      <div className={`brutalist-card !bg-black flex flex-col p-3 lg:p-6 w-full ${isSecret ? '!shadow-[8px_8px_0px_0px_#FF007A]' : '!shadow-[8px_8px_0px_0px_#CCFF00]'}`}>
-        <div className="flex items-center justify-between mb-4 border-b-2 border-white/10 pb-4 flex-wrap gap-3">
-          <div className="flex items-center gap-3 min-w-0 flex-1">
-            <FileText className="text-lime flex-shrink-0" size={24} />
+      <div className={`brutalist-card !bg-black flex flex-col p-2 sm:p-3 lg:p-6 w-full ${isSecret ? '!shadow-[4px_4px_0px_0px_#FF007A] sm:!shadow-[8px_8px_0px_0px_#FF007A]' : '!shadow-[4px_4px_0px_0px_#CCFF00] sm:!shadow-[8px_8px_0px_0px_#CCFF00]'}`}>
+        <div className="flex items-center justify-between mb-3 sm:mb-4 border-b sm:border-b-2 border-white/10 pb-3 sm:pb-4 flex-wrap gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+            <FileText className="text-lime flex-shrink-0" size={20} />
             <div className="flex flex-col min-w-0">
-              <h2 className="syne font-bold text-lg sm:text-2xl uppercase tracking-tight break-all">{payload.name}</h2>
-              <div className="flex gap-4 text-xs text-zinc-500 mt-1 flex-wrap">
-                <span className="flex items-center gap-1"><HardDrive size={12} />{formatFileSize(payload.size)}</span>
-                <span className="flex items-center gap-1"><Calendar size={12} />{formatDate(payload.created_at)}</span>
-                <span className="uppercase">{(() => {
+              <h2 className="syne font-bold text-sm sm:text-lg lg:text-2xl uppercase tracking-tight break-all">{payload.name}</h2>
+              <div className="flex gap-2 sm:gap-4 text-[10px] sm:text-xs text-zinc-500 mt-1 flex-wrap">
+                <span className="flex items-center gap-1"><HardDrive size={10} className="sm:w-3 sm:h-3" />{formatFileSize(payload.size)}</span>
+                <span className="flex items-center gap-1"><Calendar size={10} className="sm:w-3 sm:h-3" />{formatDate(payload.created_at)}</span>
+                <span className="uppercase text-[10px] sm:text-xs">{(() => {
                   let mimeType = payload.mime_type;
                   if (mimeType === 'application/octet-stream' || !mimeType) {
                     const ext = payload.name.split('.').pop()?.toLowerCase();
@@ -497,9 +497,9 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
               <button 
                 onClick={handleCopy}
                 disabled={copying || !content}
-                className={`bg-white text-black text-xs font-bold px-3 sm:px-4 py-1.5 sm:py-2 hover:bg-lime transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
+                className={`bg-white text-black text-[10px] sm:text-xs font-bold px-2 sm:px-3 lg:px-4 py-1 sm:py-1.5 lg:py-2 hover:bg-lime transition-all flex items-center gap-1 sm:gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
               >
-                {copying ? <Loader2 size={14} className="animate-spin" /> : <Copy size={14} />}
+                {copying ? <Loader2 size={12} className="animate-spin sm:w-3.5 sm:h-3.5" /> : <Copy size={12} className="sm:w-3.5 sm:h-3.5" />}
                 {copying ? "COPYING..." : "COPY"}
               </button>
             )}
@@ -507,9 +507,9 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
               <button 
                 onClick={handleDownload}
                 disabled={downloading}
-                className={`bg-white text-black text-xs font-bold px-3 sm:px-4 py-1.5 sm:py-2 hover:bg-lime transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
+                className={`bg-white text-black text-[10px] sm:text-xs font-bold px-2 sm:px-3 lg:px-4 py-1 sm:py-1.5 lg:py-2 hover:bg-lime transition-all flex items-center gap-1 sm:gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
               >
-                {downloading ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+                {downloading ? <Loader2 size={12} className="animate-spin sm:w-3.5 sm:h-3.5" /> : <Download size={12} className="sm:w-3.5 sm:h-3.5" />}
                 {downloading ? "DOWNLOADING..." : "DOWNLOAD"}
               </button>
             )}
@@ -521,14 +521,14 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
         </div>
       </div>
 
-      <div className="lg:hidden mt-4 flex flex-col gap-3">
+      <div className="lg:hidden mt-3 sm:mt-4 flex flex-col gap-2 sm:gap-3">
         {canCopy() && (
           <button 
             onClick={handleCopy}
             disabled={copying || !content}
-            className={`w-full bg-white text-black text-sm font-bold px-4 py-3 hover:bg-lime transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${isSecret ? 'shadow-[4px_4px_0px_0px_#FF007A]' : 'shadow-[4px_4px_0px_0px_#CCFF00]'}`}
+            className={`w-full bg-white text-black text-xs sm:text-sm font-bold px-3 sm:px-4 py-2 sm:py-3 hover:bg-lime transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${isSecret ? 'shadow-[3px_3px_0px_0px_#FF007A] sm:shadow-[4px_4px_0px_0px_#FF007A]' : 'shadow-[3px_3px_0px_0px_#CCFF00] sm:shadow-[4px_4px_0px_0px_#CCFF00]'}`}
           >
-            {copying ? <Loader2 size={16} className="animate-spin" /> : <Copy size={16} />}
+            {copying ? <Loader2 size={14} className="animate-spin sm:w-4 sm:h-4" /> : <Copy size={14} className="sm:w-4 sm:h-4" />}
             {copying ? "COPYING..." : "COPY"}
           </button>
         )}
@@ -536,9 +536,9 @@ export function PayloadViewer({ payload, password }: PayloadViewerProps) {
           <button 
             onClick={handleDownload}
             disabled={downloading}
-            className={`w-full bg-white text-black text-sm font-bold px-4 py-3 hover:bg-lime transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${isSecret ? 'shadow-[4px_4px_0px_0px_#FF007A]' : 'shadow-[4px_4px_0px_0px_#CCFF00]'}`}
+            className={`w-full bg-white text-black text-xs sm:text-sm font-bold px-3 sm:px-4 py-2 sm:py-3 hover:bg-lime transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${isSecret ? 'shadow-[3px_3px_0px_0px_#FF007A] sm:shadow-[4px_4px_0px_0px_#FF007A]' : 'shadow-[3px_3px_0px_0px_#CCFF00] sm:shadow-[4px_4px_0px_0px_#CCFF00]'}`}
           >
-            {downloading ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+            {downloading ? <Loader2 size={14} className="animate-spin sm:w-4 sm:h-4" /> : <Download size={14} className="sm:w-4 sm:h-4" />}
             {downloading ? "DOWNLOADING..." : "DOWNLOAD"}
           </button>
         )}
