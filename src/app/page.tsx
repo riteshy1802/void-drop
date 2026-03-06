@@ -17,6 +17,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { determineUploadType } from "@/lib/fileType";
 import { encryptFile } from "@/lib/password-encrypt-decrypt";
+import MobileScreenLoader from "@/components/loader/MobileScreenLoader";
 
 export default function VoidDrop() {
   const router = useRouter();
@@ -444,7 +445,7 @@ export default function VoidDrop() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="SET DECRYPTION KEY (REQUIRED)"
-                      className="w-full bg-zinc-900 border sm:border-2 border-[#FF007A] p-2 sm:p-3 md:p-4 pr-10 sm:pr-12 font-mono text-[10px] sm:text-xs md:text-sm text-white focus:outline-none focus:border-[#FF007A] focus:shadow-[2px_2px_0px_#FF007A] sm:focus:shadow-[4px_4px_0px_#FF007A] transition-all"
+                      className="w-full bg-zinc-900 border sm:border-2 border-[#FF007A] p-3 sm:p-3 md:p-4 pr-10 sm:pr-12 font-mono text-[13px] sm:text-xs md:text-sm text-white focus:outline-none focus:border-[#FF007A] focus:shadow-[2px_2px_0px_#FF007A] sm:focus:shadow-[4px_4px_0px_#FF007A] transition-all"
                     />
                     <button
                       type="button"
@@ -471,6 +472,7 @@ export default function VoidDrop() {
             UPLOAD {mode == 'text' ? "TEXT" : "FILE"} <Zap size={18} className="sm:w-5 sm:h-5 md:w-6 md:h-6" fill="currentColor" />
           </motion.button>
         </motion.div>
+        {/* <MobileScreenLoader/> */}
 
         {/* Loading State - Outside Container */}
         <AnimatePresence>
@@ -480,14 +482,14 @@ export default function VoidDrop() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              className="mt-6 sm:mt-8 mb-12 sm:mb-20 flex flex-col items-center justify-center px-4"
+              className="min-h-[60vh] sm:min-h-0 mt-6 sm:mt-8 mb-12 sm:mb-20 flex flex-col items-center justify-center px-4 overflow-hidden"
             >
               <HyperSpeedLoader />
               <ProgressBar progress={uploadProgress} />
               <motion.p
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="mt-6 sm:mt-8 text-lg sm:text-xl md:text-2xl font-black tracking-tight text-center"
+                className="mt-6 sm:mt-8 text-base sm:text-lg md:text-2xl font-black tracking-tight text-center"
               >
                 <span className={isSecret ? "text-[#FF007A]" : "text-[#CCFF00]"}>{uploadMessage}</span> TO THE VOID...
               </motion.p>

@@ -399,7 +399,7 @@ const DataInterceptor: React.FC<{ isSecret?: boolean }> = ({ isSecret = false })
 
         {/* STATUS */}
 
-        <div className="absolute top-4 left-4 font-mono text-xs flex flex-col gap-1" style={{ color: accentColor }}>
+        <div className="absolute top-2 sm:top-4 !left-12 sm:left-4 font-mono text-xs sm:text-xs flex flex-col gap-1" style={{ color: accentColor }}>
 
           <span>&gt; WAIT_A_MOMENT</span>
 

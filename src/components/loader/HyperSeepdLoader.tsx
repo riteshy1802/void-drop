@@ -15,6 +15,23 @@ const HyperSpeedLoader: React.FC = () => {
           overflow:hidden;
         }
 
+        @media (max-width: 640px) {
+          .hyperspeed-container {
+            width: 320px;
+            height: 160px;
+          }
+          
+          .loader {
+            transform: scale(0.8);
+          }
+          
+          @keyframes speeder{
+            0%{transform:translate(2px,1px) scale(0.8)}
+            50%{transform:translate(-1px,3px) scale(0.8)}
+            100%{transform:translate(2px,-1px) scale(0.8)}
+          }
+        }
+
         /* CHARACTER */
 
         .loader {

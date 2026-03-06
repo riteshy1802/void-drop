@@ -81,16 +81,16 @@ export default function LoadingScreenAfterCodeInput({ startTime = Date.now(), ex
   }, [progress, elapsedTime, isProtected]);
 
   return (
-    <div className="flex flex-col items-center justify-center h-[90vh] gap-1">
+    <div className="flex flex-col items-center justify-center min-h-[60vh] sm:h-[90vh] gap-1 px-4 overflow-hidden">
       <DataInterceptor isSecret={isSecret} />
       
-      <div className="w-full max-w-md px-4">
+      <div className="w-full max-w-md">
         <ProgressBar progress={Math.floor(progress)} />
         
-        <div className="mt-4 font-mono text-sm text-center" style={{ color: accentColor }}>
+        <div className="mt-4 font-mono text-xs sm:text-sm text-center" style={{ color: accentColor }}>
           <p className="font-bold tracking-wider">&gt; {message}</p>
           {elapsedTime > 5 && (
-            <p className="text-xs mt-2 opacity-50">ELAPSED: {elapsedTime}s</p>
+            <p className="text-[10px] sm:text-xs mt-2 opacity-50">ELAPSED: {elapsedTime}s</p>
           )}
         </div>
       </div>

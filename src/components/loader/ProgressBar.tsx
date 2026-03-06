@@ -12,12 +12,12 @@ const ProgressBar = ({ progress }: ProgressBarProps) => {
   const progressLabel = isReceive ? "RETRIEVAL_PROGRESS" : "TRANSFER_PROGRESS";
 
   return (
-    <div className="w-full max-w-md mt-6">
+    <div className="w-full max-w-md mt-6 px-4">
       <div className="flex justify-between items-center mb-2">
-        <span className="text-xs font-mono font-bold" style={{ color: accentColor }}>{progressLabel}</span>
-        <span className="text-lg font-black font-mono" style={{ color: accentColor }}>{progress}%</span>
+        <span className="text-[9px] sm:text-xs font-mono font-bold" style={{ color: accentColor }}>{progressLabel}</span>
+        <span className="text-sm sm:text-lg font-black font-mono" style={{ color: accentColor }}>{progress}%</span>
       </div>
-      <div className="relative h-6 bg-zinc-900 border-2 border-white overflow-hidden">
+      <div className="relative h-4 sm:h-6 bg-zinc-900 border sm:border-2 border-white overflow-hidden">
         <motion.div
           initial={{ width: 0 }}
           animate={{ 

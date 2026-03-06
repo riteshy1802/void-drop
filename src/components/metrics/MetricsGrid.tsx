@@ -100,9 +100,9 @@ export function MetricsGrid(){
                 {/* Made with Brain */}
                 <div className="flex items-center justify-center gap-2 mt-4 sm:mt-6 pb-2 sm:pb-3 opacity-50">
                     <p className="font-mono text-xs sm:text-md">MADE WITH</p>
-                    <Brain size={16} className="sm:w-5 sm:h-5 text-[#CCFF00]" />
+                    <Brain size={16} className={`sm:w-5 sm:h-5 ${isSecret ? "text-[#FF007A]" : "text-[#CCFF00]"}`} />
                     <p className="font-mono text-xs sm:text-md">& VOID</p>
-                    <Zap size={16} className="sm:w-5 sm:h-5 text-[#CCFF00]" />
+                    <Zap size={16} className={`sm:w-5 sm:h-5 ${isSecret ? "text-[#FF007A]" : "text-[#CCFF00]"}`} />
                 </div>
             </div>
         </div>

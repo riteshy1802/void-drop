@@ -35,7 +35,7 @@ export function MetadataSidebar({ payload }: { payload: Payload }) {
   
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 lg:gap-6">
-        <div className={`brutalist-card !bg-black !border-white p-4 lg:p-6 ${isSecret ? '!shadow-[4px_4px_0px_#FF007A]' : '!shadow-[4px_4px_0px_#CCFF00]'}`}>
+        <div className={`brutalist-card !bg-black !border-white !p-4 lg:!p-6 ${isSecret ? '!shadow-[4px_4px_0px_#FF007A]' : '!shadow-[4px_4px_0px_#CCFF00]'}`}>
           <h3 className={`font-mono font-black text-sm mb-4 ${isSecret ? 'text-[#FF007A]' : 'text-[#CCFF00]'}`}>STATUS_REPORT</h3>
           <div className="space-y-3">
             {/* Security Status */}
@@ -67,8 +67,8 @@ export function MetadataSidebar({ payload }: { payload: Payload }) {
           <p className="text-3xl sm:text-4xl font-black text-black font-mono">{formatTime(timeLeft)}</p>
         </div>
   
-        <div className="p-3 lg:p-6 border-2 border-dashed border-white/20 text-center sm:col-span-2 lg:col-span-1">
-          <p className="font-mono text-[10px] sm:text-xs opacity-40 leading-tight mb-3">
+        <div className="p-3 lg:p-6 flex items-center justify-center border-2 border-dashed border-white/20 text-center sm:col-span-2 lg:col-span-1">
+          <p className="font-mono text-[10px] sm:text-xs opacity-40 leading-tight">
             THIS PAYLOAD IS TEMPORARY. ONCE THE TIMER HITS ZERO, THIS DATA WILL BE WIPED FROM CLOUD.
           </p>
         </div>
