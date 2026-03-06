@@ -5,7 +5,7 @@
 <img width="1962" height="406" alt="image" src="https://github.com/user-attachments/assets/22202ba8-f27f-43b6-9ed2-14e06ed40347" />
 
 
-**A military-grade, self-destructing file sharing platform built for privacy-conscious users**
+*A zero-knowledge, ephemeral file exchange for high-stakes data*
 
 [![Next.js](https://img.shields.io/badge/Next.js-16.1.6-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
