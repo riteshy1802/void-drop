@@ -2,7 +2,8 @@
 
 <div align="center">
 
-![Void Drop Banner](./docs/banner.png)
+<img width="1962" height="406" alt="image" src="https://github.com/user-attachments/assets/22202ba8-f27f-43b6-9ed2-14e06ed40347" />
+
 
 **A military-grade, self-destructing file sharing platform built for privacy-conscious users**
 
@@ -12,7 +13,7 @@
 [![Vercel](https://img.shields.io/badge/Vercel-Deployed-black?style=for-the-badge&logo=vercel)](https://vercel.com/)
 [![Prisma](https://img.shields.io/badge/Prisma-ORM-2D3748?style=for-the-badge&logo=prisma)](https://www.prisma.io/)
 
-[Live Demo](https://your-demo-url.com) • [Documentation](#documentation) • [Architecture](#architecture) • [Security](#security)
+[Live Demo]([Check out](https://void-drop-six.vercel.app/)) • [Documentation](#documentation) • [Architecture](#architecture) • [Security](#security)
 
 </div>
 
@@ -24,29 +25,29 @@
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                         ⚡ CRITICAL SECURITY NOTICE ⚡                    │
 ├─────────────────────────────────────────────────────────────────────────┤
-│                                                                           │
-│  This platform is designed for TEMPORARY, EPHEMERAL file sharing only.   │
-│                                                                           │
-│  🔒 ENCRYPTION: All retrieval codes are encrypted using AES-256-CBC      │
-│  🔒 PASSWORDS: User passwords are hashed with bcrypt (10 rounds)         │
-│  🔒 ZERO-KNOWLEDGE: Server never stores decryption keys                  │
-│  🔒 AUTO-SHRED: Files are permanently deleted after expiration           │
-│                                                                           │
-│  ⚠️  DO NOT use this platform for:                                       │
-│      • Long-term storage of sensitive data                               │
-│      • Illegal content distribution                                      │
-│      • Sharing credentials or API keys                                   │
-│      • HIPAA/PCI-DSS regulated data without proper compliance            │
-│                                                                           │
-│  ⚠️  USERS ARE RESPONSIBLE FOR:                                          │
-│      • Content legality in their jurisdiction                            │
-│      • Compliance with data protection regulations                       │
-│      • Proper handling of sensitive information                          │
-│                                                                           │
-│  📊 MONITORING: All uploads are logged for security auditing             │
-│  🔍 RATE LIMITING: Aggressive limits prevent abuse                       │
-│  ⏰ EXPIRATION: Maximum file lifetime is configurable                    │
-│                                                                           │
+│                                                                         │
+│  This platform is designed for TEMPORARY, EPHEMERAL file sharing only.  │
+│                                                                         │
+│  🔒 ENCRYPTION: All retrieval codes are encrypted using AES-256-CBC     │
+│  🔒 PASSWORDS: User passwords are hashed with bcrypt (10 rounds)        │
+│  🔒 ZERO-KNOWLEDGE: Server never stores decryption keys                 │
+│  🔒 AUTO-SHRED: Files are permanently deleted after expiration          │
+│                                                                         │
+│  ⚠️  DO NOT use this platform for:                                      │
+│      • Long-term storage of sensitive data                              │
+│      • Illegal content distribution                                     │
+│      • Sharing credentials or API keys                                  │
+│      • HIPAA/PCI-DSS regulated data without proper compliance           │
+│                                                                         │
+│  ⚠️  USERS ARE RESPONSIBLE FOR:                                         │
+│      • Content legality in their jurisdiction                           │
+│      • Compliance with data protection regulations                      │
+│      • Proper handling of sensitive information                         │
+│                                                                         │
+│  📊 MONITORING: All uploads are logged for security auditing            │
+│  🔍 RATE LIMITING: Aggressive limits prevent abuse                      │
+│  ⏰ EXPIRATION: Maximum file lifetime is configurable                   │
+│                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -105,8 +106,6 @@
 - **Password Protection**: Optional bcrypt-hashed password layer
 - **QR Code Sharing**: Instant QR generation for mobile sharing
 - **Preview System**: In-browser preview for 15+ file types
-- **Expiration Control**: Configurable TTL (Time To Live)
-- **One-Time Links**: Optional single-use download links
 
 ### 🎭 User Experience
 
@@ -115,7 +114,6 @@
 - **Progress Tracking**: Real-time upload progress bars
 - **Mobile Optimized**: Responsive design for all devices
 - **Offline Support**: Service Worker caching for PWA
-- **Copy to Clipboard**: One-click code copying
 
 ### 🔧 Developer Features
 
@@ -131,96 +129,96 @@
 ## 🏗️ Architecture
 
 ### High-Level System Design
+<img width="3328" height="2031" alt="image" src="https://github.com/user-attachments/assets/9bcc70b9-dd9c-4ed3-bd1b-f17adf1a1680" />
+
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                            CLIENT LAYER                                  │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐                  │
-│  │   Browser    │  │  Mobile PWA  │  │   Desktop    │                  │
-│  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘                  │
-│         │                  │                  │                          │
-│         └──────────────────┴──────────────────┘                          │
-│                            │                                             │
-└────────────────────────────┼─────────────────────────────────────────────┘
+│                            CLIENT LAYER                                 │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐                   │
+│  │   Browser    │  │  Mobile PWA  │  │   Desktop    │                   │
+│  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘                   │
+│         │                  │                  │                         │
+│         └──────────────────┴──────────────────┘                         │
+│                            │                                            │
+└────────────────────────────┼────────────────────────────────────────────┘
                              │
                              ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                         VERCEL EDGE NETWORK                              │
+│                         VERCEL EDGE NETWORK                             │
 │  ┌────────────────────────────────────────────────────────────────────┐ │
-│  │  Next.js 16 App Router (React 19 Server Components)               │ │
-│  │  • API Routes (Serverless Functions)                              │ │
-│  │  • Server-Side Rendering (SSR)                                    │ │
-│  │  • Edge Middleware                                                │ │
+│  │  Next.js 16 App Router (React 19 Server Components)                │ │
+│  │  • API Routes (Serverless Functions)                               │ │
+│  │  • Server-Side Rendering (SSR)                                     │ │
+│  │  • Edge Middleware                                                 │ │
 │  └────────────────────────────────────────────────────────────────────┘ │
 └─────────────────────────────────────────────────────────────────────────┘
                              │
                              ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                        RATE LIMITING LAYER                               │
+│                        RATE LIMITING LAYER                              │
 │  ┌────────────────────────────────────────────────────────────────────┐ │
-│  │  Upstash Redis (Serverless Redis)                                 │ │
-│  │  • Upload Limit: 10 requests / 3 minutes                          │ │
-│  │  • Retrieve Limit: 20 requests / 6 minutes                        │ │
-│  │  • Sliding Window Algorithm                                       │ │
+│  │  Upstash Redis (Serverless Redis)                                  │ │
+│  │  • Upload Limit: 10 requests / 3 minutes                           │ │
+│  │  • Retrieve Limit: 20 requests / 6 minutes                         │ │
+│  │  • Sliding Window Algorithm                                        │ │
 │  └────────────────────────────────────────────────────────────────────┘ │
 └─────────────────────────────────────────────────────────────────────────┘
                              │
                              ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                        DATABASE LAYER                                    │
+│                        DATABASE LAYER                                   │
 │  ┌────────────────────────────────────────────────────────────────────┐ │
-│  │  PostgreSQL (Vercel Postgres / Neon / Supabase)                   │ │
-│  │  • Prisma ORM with PgAdapter                                      │ │
-│  │  • Connection Pooling                                             │ │
-│  │  • Encrypted retrieval codes                                      │ │
-│  │  • Hashed passwords (bcrypt)                                      │ │
+│  │  PostgreSQL (Vercel Postgres / Neon / Supabase)                    │ │
+│  │  • Prisma ORM with PgAdapter                                       │ │
+│  │  • Connection Pooling                                              │ │
+│  │  • Encrypted retrieval codes                                       │ │
+│  │  • Hashed passwords (bcrypt)                                       │ │
 │  └────────────────────────────────────────────────────────────────────┘ │
 └─────────────────────────────────────────────────────────────────────────┘
                              │
                              ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                        STORAGE LAYER (AWS)                               │
+│                        STORAGE LAYER (AWS)                              │
 │  ┌────────────────────────────────────────────────────────────────────┐ │
-│  │  S3 Bucket (Primary Storage)                                      │ │
-│  │  • Stores all uploaded files                                      │ │
-│  │  • Pre-signed URLs for direct upload/download                     │ │
-│  │  • Lifecycle policies for auto-deletion                           │ │
-│  │  • Server-side encryption (SSE-S3)                                │ │
+│  │  S3 Bucket (Primary Storage)                                       │ │
+│  │  • Stores all uploaded files                                       │ │
+│  │  • Pre-signed URLs for direct upload/download                      │ │
+│  │  • Lifecycle policies for auto-deletion                            │ │
+│  │  • Server-side encryption (SSE-S3)                                 │ │
 │  └────────────────────────────────────────────────────────────────────┘ │
-│                             │                                            │
-│                             ▼                                            │
+│                             │                                           │
+│                             ▼                                           │
 │  ┌────────────────────────────────────────────────────────────────────┐ │
-│  │  CloudFront CDN (Global Distribution)                             │ │
-│  │  • Edge caching for faster downloads                              │ │
-│  │  • HTTPS enforcement                                              │ │
-│  │  • Custom domain support                                          │ │
-│  │  • Origin Access Identity (OAI) for S3 security                  │ │
+│  │  CloudFront CDN (Global Distribution)                              │ │
+│  │  • Edge caching for faster downloads                               │ │
+│  │  • HTTPS enforcement                                               │ │
+│  │  • Custom domain support                                           │ │
+│  │  • Origin Access Identity (OAI) for S3 security                    │ │
 │  └────────────────────────────────────────────────────────────────────┘ │
 └─────────────────────────────────────────────────────────────────────────┘
                              │
                              ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                     OBSERVABILITY LAYER                                  │
-│  ┌──────────────────┐  ┌──────────────────┐  ┌──────────────────┐      │
-│  │  Grafana Loki    │  │  CloudWatch      │  │  Vercel Analytics│      │
+│                     OBSERVABILITY LAYER                                 │
+│  ┌──────────────────┐  ┌──────────────────┐  ┌──────────────────┐       │
+│  │  Grafana Loki    │  │  CloudWatch      │  │  Vercel Analytics│       │
 │  │  (Log Aggregation)│  │  (AWS Metrics)   │  │  (Performance)   │      │
-│  └──────────────────┘  └──────────────────┘  └──────────────────┘      │
+│  └──────────────────┘  └──────────────────┘  └──────────────────┘       │
 └─────────────────────────────────────────────────────────────────────────┘
                              │
                              ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                        CRON JOBS (Cleanup)                               │
+│                        CRON JOBS (Cleanup)                              │
 │  ┌────────────────────────────────────────────────────────────────────┐ │
-│  │  Vercel Cron / External Scheduler                                 │ │
-│  │  • Runs every 15 minutes                                          │ │
-│  │  • Deletes expired files from S3                                  │ │
-│  │  • Removes database records                                       │ │
-│  │  • Updates telemetry counters                                     │ │
+│  │  Vercel Cron / External Scheduler                                  │ │
+│  │  • Runs every 15 minutes                                           │ │
+│  │  • Deletes expired files from S3                                   │ │
+│  │  • Removes database records                                        │ │
+│  │  • Updates telemetry counters                                      │ │
 │  └────────────────────────────────────────────────────────────────────┘ │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
-
-![Architecture Diagram](./docs/architecture-diagram.png)
 
 ### Data Flow
 
@@ -1612,8 +1610,8 @@ Content-Type: multipart/form-data
 ## 📸 Screenshots & Previews
 
 ### Home Page - Upload Interface
-
-![Home Page](./docs/screenshots/home-page.png)
+<img width="4096" height="2236" alt="image" src="https://github.com/user-attachments/assets/2ec8c7ac-7f87-4b75-a066-b302d70ebb89" />
+<img width="4096" height="2236" alt="image" src="https://github.com/user-attachments/assets/e420d119-739f-4124-ac73-3bbf02f7b621" />
 
 *Cyberpunk-inspired dark mode interface with drag-and-drop file upload*
 
@@ -1621,7 +1619,8 @@ Content-Type: multipart/form-data
 
 ### File Upload - Progress Tracking
 
-![Upload Progress](./docs/screenshots/upload-progress.png)
+<img width="4096" height="2236" alt="image" src="https://github.com/user-attachments/assets/41c65c6d-2ca7-4f51-afc0-597f60214cae" />
+
 
 *Real-time upload progress with animated loader*
 
@@ -1629,15 +1628,18 @@ Content-Type: multipart/form-data
 
 ### Success State - Retrieval Code
 
-![Success State](./docs/screenshots/success-state.png)
+<img width="4096" height="2236" alt="image" src="https://github.com/user-attachments/assets/c20daaee-c4fa-4f0e-93c9-ff0d495aec62" />
 
-*Generated retrieval code with QR code for mobile sharing*
+
+*Generated retrieval code with QR code for mobile sharing or web based sharing*
 
 ---
 
 ### Download Page - Code Entry
 
-![Download Page](./docs/screenshots/download-page.png)
+<img width="4096" height="2236" alt="image" src="https://github.com/user-attachments/assets/bd065cef-dcb8-4e3f-a41d-043560da9455" />
+<img width="4096" height="2236" alt="image" src="https://github.com/user-attachments/assets/a71df6b9-36c1-45e2-bfcc-f2f8ada405c1" />
+<img width="4096" height="2236" alt="image" src="https://github.com/user-attachments/assets/5d8e1061-731f-414c-9ad2-2fb6c1fe90b9" />
 
 *Secure code entry interface with password protection option*
 
@@ -1645,7 +1647,7 @@ Content-Type: multipart/form-data
 
 ### File Preview - PDF Viewer
 
-![PDF Preview](./docs/screenshots/pdf-preview.png)
+<img width="4096" height="2236" alt="image" src="https://github.com/user-attachments/assets/c975a9d8-99e1-48de-90a0-5b005a6e2442" />
 
 *In-browser PDF preview with download option*
 
@@ -1653,7 +1655,7 @@ Content-Type: multipart/form-data
 
 ### File Preview - Code Syntax Highlighting
 
-![Code Preview](./docs/screenshots/code-preview.png)
+<img width="4096" height="2236" alt="image" src="https://github.com/user-attachments/assets/4a2fd865-0ff1-46af-a6c5-b498513edf08" />
 
 *Syntax-highlighted code preview with language detection*
 
@@ -1661,7 +1663,8 @@ Content-Type: multipart/form-data
 
 ### File Preview - Image Gallery
 
-![Image Preview](./docs/screenshots/image-preview.png)
+<img width="4096" height="2236" alt="image" src="https://github.com/user-attachments/assets/b66c1b0a-aca5-406d-b965-84acc756900c" />
+<img width="4096" height="2236" alt="image" src="https://github.com/user-attachments/assets/88c21dc7-b885-4f86-abd5-7f66c25d409e" />
 
 *High-resolution image preview with zoom functionality*
 
@@ -1669,39 +1672,49 @@ Content-Type: multipart/form-data
 
 ### File Preview - Video Player
 
-![Video Preview](./docs/screenshots/video-preview.png)
+<img width="4096" height="2236" alt="image" src="https://github.com/user-attachments/assets/4edaeb42-e002-4561-a657-f5362626c398" />
 
 *Custom video player with playback controls*
 
 ---
 
+### File Preview - Audio Player
+
+<img width="4096" height="2236" alt="image" src="https://github.com/user-attachments/assets/397ef4a5-8732-4d20-81bc-62b969e733ad" />
+
+*Custom audio player with playback controls*
+
+---
+
 ### File Preview - JSON Viewer
 
-![JSON Preview](./docs/screenshots/json-preview.png)
+<img width="4096" height="2236" alt="image" src="https://github.com/user-attachments/assets/9fabdcd7-5e9e-4f7a-b07f-41080c76b94d" />
 
 *Interactive JSON tree viewer with collapsible nodes*
 
 ---
 
+### File Preview - CSV
+
+<img width="4096" height="2236" alt="image" src="https://github.com/user-attachments/assets/5fd68188-a2d6-4e4f-bb74-ee6fff089821" />
+
+*CSV viewer*
+
+---
+
 ### Metrics Dashboard
 
-![Metrics Dashboard](./docs/screenshots/metrics-dashboard.png)
+<img width="4096" height="2236" alt="image" src="https://github.com/user-attachments/assets/5f705465-24f5-42d8-838d-69204271a05a" />
+<img width="4096" height="2236" alt="image" src="https://github.com/user-attachments/assets/3b4203b3-1c61-45a6-93d7-fab6d79cc09d" />
+<img width="4096" height="2236" alt="image" src="https://github.com/user-attachments/assets/792bd6ec-aa71-45a7-a589-5f022d777b5b" />
 
 *Real-time system telemetry and file type distribution*
 
 ---
 
-### Mobile PWA - Home Screen
+### Mobile PWA - Installed App Home screen
 
-![Mobile Home](./docs/screenshots/mobile-home.png)
-
-*Responsive mobile interface with PWA install prompt*
-
----
-
-### Mobile PWA - Installed App
-
-![Mobile Installed](./docs/screenshots/mobile-installed.png)
+<img width="872" height="1933" alt="image" src="https://github.com/user-attachments/assets/245d73a4-8ec7-4df3-a3ac-557e0404bc40" />
 
 *Standalone PWA running without browser chrome*
 
@@ -1709,23 +1722,15 @@ Content-Type: multipart/form-data
 
 ### Desktop PWA - Standalone Window
 
-![Desktop PWA](./docs/screenshots/desktop-pwa.png)
+<img width="4094" height="2490" alt="image" src="https://github.com/user-attachments/assets/b9599e4b-02a4-49d0-99ab-791cdfff6e09" />
 
 *Desktop PWA running as native application*
 
 ---
 
-### Loading States - Hyperspeed Loader
-
-![Loading Animation](./docs/screenshots/loading-animation.png)
-
-*Custom animated loading states with terminal aesthetic*
-
----
-
 ### Error States - 404 Page
 
-![404 Page](./docs/screenshots/404-page.png)
+<img width="4094" height="2245" alt="image" src="https://github.com/user-attachments/assets/908c5672-d723-4e29-87f1-1a72ac91763a" />
 
 *Custom 404 error page with navigation options*
 
