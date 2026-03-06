@@ -104,6 +104,13 @@ export function MetricsGrid(){
                     <p className="font-mono text-xs sm:text-md">& VOID</p>
                     <Zap size={16} className={`sm:w-5 sm:h-5 ${isSecret ? "text-[#FF007A]" : "text-[#CCFF00]"}`} />
                 </div>
+                
+                {/* Disclaimer */}
+                <div className="mt-4 sm:mt-6 pb-6 sm:pb-8 px-4">
+                    <p className="font-mono text-[9px] sm:text-[10px] text-center opacity-40 max-w-2xl mx-auto leading-relaxed">
+                        We do not scan or access your data. Password-protected files are encrypted. All files auto-delete after expiration. Verify sources before downloading.
+                    </p>
+                </div>
             </div>
         </div>
     )
