@@ -201,7 +201,7 @@ export default function VoidDrop() {
       animate={{ x: 0 }}
       exit={{ x: '-100%' }}
       transition={{ type: "spring", damping: 20 }}
-      className={`flex flex-col pb-20 items-center pt-12 sm:pt-20 p-2 sm:p-4 transition-colors overflow-x-hidden ${isSecret ? "bg-[#0a0005]" : ""}`}
+      className={`flex flex-col !pb-20 items-center pt-12 sm:pt-20 p-2 sm:p-4 transition-colors overflow-x-hidden ${isSecret ? "bg-[#0a0005]" : ""}`}
     >
       {/* Scanline Overlay for Secret Mode */}
       {isSecret && (
