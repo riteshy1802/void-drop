@@ -91,8 +91,8 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: process.env.NEXT_PUBLIC_APP_URL || "https://void-drop-six.vercel.app/",
     siteName: "Void Drop",
-    title: "Void Drop - No-Registration File Sharing & Instant Online Clipboard",
-    description: "Anonymous file upload with zero-knowledge encryption. Send large files free, no account needed.",
+    title: "Void Drop - Secure File Sharing & Online Clipboard",
+    description: "Anonymous file upload with zero-knowledge encryption. Send large files free, no account needed. Instant online clipboard for secure file transfer.",
     images: [
       {
         url: "https://void-drop-six.vercel.app/opengraph.png",
@@ -104,8 +104,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Void Drop - No-Registration File Sharing & Instant Online Clipboard",
-    description: "Anonymous file upload with zero-knowledge encryption. Send large files free, no account needed.",
+    title: "Void Drop - Secure File Sharing & Online Clipboard",
+    description: "Anonymous file upload with zero-knowledge encryption. Send large files free, no account needed. Instant online clipboard for secure file transfer.",
     images: ['https://void-drop-six.vercel.app/opengraph.png'],
   },
   manifest: "/manifest.json",
