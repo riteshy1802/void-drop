@@ -95,7 +95,7 @@ export const metadata: Metadata = {
     description: "Anonymous file upload with zero-knowledge encryption. Send large files free, no account needed.",
     images: [
       {
-        url: `${process.env.NEXT_PUBLIC_APP_URL || "https://void-drop-six.vercel.app"}opengraph.png`,
+        url: `${process.env.NEXT_PUBLIC_APP_URL || "https://void-drop-six.vercel.app"}/opengraph.png`,
         width: 1200,
         height: 630,
         alt: "Void Drop - Secure File Sharing Platform",
