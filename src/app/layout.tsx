@@ -20,19 +20,94 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Void Drop",
-  description: `
-    VOID-DROP is a high-stakes, temporary file-sharing and payload delivery platform designed for secure, ephemeral data transfer. 
-    Moving away from traditional "Corporate SaaS" aesthetics, it utilizes a "Cyber-Brutalist" design language 
-    with a focus on functionality and cyberpunk aesthetics. 
-
-    Key Features:
-    Cyber-Brutalist UI: The interface is characterized by high-contrast neon accents, thick borders, and a terminal-inspired interface.
-    Secure Payload Injection: Users can "inject" raw text or file payloads into an EC2/S3-backed infrastructure.
-    Ephemeral Storage: Every shared item is temporary, featuring a "shredding" countdown that visually tracks when the data will be permanently wiped from the system.
-    Multi-Layered Security: It offers password-protected "Gatekeeper" views and a "Secret Mode" that triggers visual "scanline" overlays and flicker effects to signify classified status.
-    Technical Previewing: The platform includes built-in syntax highlighting for code (using JetBrains Mono) and specialized viewers for PDFs and raw text.
-  `,
+  title: "Void Drop - No-Registration File Sharing & Instant Online Clipboard",
+  description: "Anonymous file upload with zero-knowledge encryption. Send large files free, no account needed. Instant online clipboard for secure file transfer.",
+  keywords: [
+    "online clipboard",
+    "go online clipboard",
+    "shrib",
+    "file sharing",
+    "upload files",
+    "transfer files",
+    "audio",
+    "video",
+    "images",
+    "any file",
+    "no-registration file sharing",
+    "instant online clipboard",
+    "anonymous file upload",
+    "direct link file transfer",
+    "account-free temporary storage",
+    "one-click file share",
+    "browser-to-browser file transfer",
+    "guest upload service",
+    "zero-knowledge encrypted transfer",
+    "end-to-end encrypted clipboard",
+    "self-destructing file links",
+    "burn-on-read private note",
+    "password protected file hosting",
+    "encrypted ephemeral storage",
+    "secure pastebin alternative",
+    "privacy-first file sharing",
+    "cross-platform cloud clipboard",
+    "sync clipboard between PC and mobile",
+    "collaborative markdown notepad",
+    "code snippet sharing tool",
+    "raw text hosting",
+    "developer-friendly file API",
+    "temporary web-board for teams",
+    "remote clipboard manager",
+    "send large files free",
+    "big file transfer service",
+    "high-speed video file sharing",
+    "uncompressed image upload",
+    "batch file transfer online",
+    "transfer 2GB+ files free",
+    "cloud buffer for large assets",
+    "secure file transfer",
+    "temporary file sharing",
+    "ephemeral storage",
+    "encrypted file upload",
+    "free file sharing",
+    "instant file transfer",
+    "share files online"
+  ],
+  authors: [{ name: "Void Drop" }],
+  creator: "Void Drop",
+  publisher: "Void Drop",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: process.env.NEXT_PUBLIC_APP_URL || "https://void-drop-six.vercel.app/",
+    siteName: "Void Drop",
+    title: "Void Drop - No-Registration File Sharing & Instant Online Clipboard",
+    description: "Anonymous file upload with zero-knowledge encryption. Send large files free, no account needed.",
+    images: [
+      {
+        url: "/opengraph.png",
+        width: 1200,
+        height: 630,
+        alt: "Void Drop - Secure File Sharing Platform",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Void Drop - No-Registration File Sharing & Instant Online Clipboard",
+    description: "Anonymous file upload with zero-knowledge encryption. Send large files free, no account needed.",
+    images: ["/opengraph.png"],
+  },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -41,6 +116,9 @@ export const metadata: Metadata = {
   },
   themeColor: "#CCFF00",
   viewport: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover",
+  alternates: {
+    canonical: process.env.NEXT_PUBLIC_APP_URL || "https://void-drop-six.vercel.app/",
+  },
 };
 
 export default function RootLayout({
@@ -55,6 +133,37 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="mobile-web-app-capable" content="yes" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebApplication",
+              "name": "Void Drop",
+              "description": "Anonymous file upload with zero-knowledge encryption. Send large files free, no account needed. Instant online clipboard for secure file transfer.",
+              "url": process.env.NEXT_PUBLIC_APP_URL || "https://void-drop-six.vercel.app/",
+              "applicationCategory": "UtilitiesApplication",
+              "operatingSystem": "Any",
+              "offers": {
+                "@type": "Offer",
+                "price": "0",
+                "priceCurrency": "USD"
+              },
+              "featureList": [
+                "No-registration file sharing",
+                "Anonymous file upload",
+                "Zero-knowledge encrypted transfer",
+                "Send large files free",
+                "Instant online clipboard",
+                "Password protected files",
+                "Self-destructing file links",
+                "Cross-platform clipboard sync",
+                "Code snippet sharing",
+                "Temporary file storage"
+              ]
+            })
+          }}
+        />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased overflow-x-hidden`}

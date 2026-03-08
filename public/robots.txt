@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /receive/*/
+
+Sitemap: ${process.env.NEXT_PUBLIC_APP_URL || 'https://void-drop-six.vercel.app/'}/sitemap.xml

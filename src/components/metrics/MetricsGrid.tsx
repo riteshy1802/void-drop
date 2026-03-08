@@ -1,6 +1,6 @@
 "use client"
 
-import { Brain, Plus, Zap } from "lucide-react";
+import { Brain, HelpCircle, Plus, Zap } from "lucide-react";
 import HyperSpeedLoader from "../loader/HyperSeepdLoader";
 import { useAppSelector } from "@/store/hooks";
 import { useQuery } from "@tanstack/react-query";
@@ -104,6 +104,12 @@ export function MetricsGrid(){
                     <p className="font-mono text-xs sm:text-md">& VOID</p>
                     <Zap size={16} className={`sm:w-5 sm:h-5 ${isSecret ? "text-[#FF007A]" : "text-[#CCFF00]"}`} />
                 </div>
+                
+                {/* FAQ Link */}
+                <a href="/faq" className={`mt-3 sm:mt-4 px-4 py-2 border-2 font-mono text-[10px] sm:text-[12px] font-bold transition-all flex items-center gap-2 hover:scale-105 ${isSecret ? "border-[#FF007A] text-[#FF007A] hover:bg-[#FF007A] hover:text-white" : "border-[#CCFF00] text-[#CCFF00] hover:bg-[#CCFF00] hover:text-black"}`}>
+                    <HelpCircle size={16} className="sm:w-4 sm:h-4" />
+                    FAQ
+                </a>
                 
                 {/* Disclaimer */}
                 <div className="mt-4 sm:mt-6 pb-6 sm:pb-8 px-4">
