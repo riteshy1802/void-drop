@@ -59,13 +59,36 @@ export default function VoidDrop() {
 
       const result = data.data;
 
+      // Fallback progress simulation for mobile
+      let progressInterval: NodeJS.Timeout | null = null;
+      let simulatedProgress = 0;
+      
+      if (isMobile) {
+        progressInterval = setInterval(() => {
+          simulatedProgress += Math.random() * 15;
+          if (simulatedProgress < 90) {
+            onProgress(Math.round(simulatedProgress));
+          }
+        }, 300);
+      }
+
       const responseOfS3Upload = await axios.put(result.uploadUrl, file, {
         headers: { "Content-Type": file.type },
         onUploadProgress: (p) => {
+           if (progressInterval) {
+             clearInterval(progressInterval);
+             progressInterval = null;
+           }
            const percent = Math.round((p.loaded * 100) / (p.total || p.loaded));
            onProgress(percent);
         }
       });
+      
+      if (progressInterval) {
+        clearInterval(progressInterval);
+      }
+      onProgress(100);
+      
       let response;
       if(responseOfS3Upload.status===200){
         // update the status in the DB:  
