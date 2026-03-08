@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from 'react'
-// import { Metadata } from 'next'
 import { ChevronDown, ChevronLeft } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useRouter } from 'next/navigation'
