@@ -1,10 +1,12 @@
 // src/app/store.js
 import { configureStore } from '@reduxjs/toolkit';
 import privacyReducer from './reducer/privacyStore';
+import deviceReducer from './reducer/deviceStore';
 
 const store = configureStore({
   reducer: {
-    privacy: privacyReducer
+    privacy: privacyReducer,
+    device: deviceReducer
   },
 });
 

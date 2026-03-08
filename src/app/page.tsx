@@ -8,7 +8,7 @@ import SuccessState from "@/components/success/SuccessState";
 import { Tooltip } from 'react-tooltip';
 import HyperSpeedLoader from "@/components/loader/HyperSeepdLoader";
 import ProgressBar from "@/components/loader/ProgressBar";
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import { useRouter } from "next/navigation";
 import Character from "@/components/loader/Character";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -23,6 +23,7 @@ export default function VoidDrop() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const isSecret = useAppSelector((state) => state.privacy.isSecret);
+  const isMobile = useAppSelector((state) => state.device.isMobile);
   const [mode, setMode] = useState<"text" | "file">("text");
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -36,16 +37,11 @@ export default function VoidDrop() {
   const [uploadMessage, setUploadMessage] = useState("UPLOADING");
   const [isCheckingFile, setIsCheckingFile] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
-  const [isMobile, setIsMobile] = useState(false);
   const MAX_CHARS = Number(process.env.NEXT_PUBLIC_MAX_CHARS);
   const MAX_FILE_SIZE = Number(process.env.NEXT_PUBLIC_MAX_FILE_SIZE); // 10MB
   const loadingRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const queryclient = useQueryClient();
-
-  useEffect(() => {
-    setIsMobile(window.innerWidth < 640);
-  }, []);
 
   const {mutate:uploadFile} = useMutation({
     mutationFn:async({file, password, onProgress}: {file:File, password?: string, onProgress: (percent: number) => void})=>{
@@ -546,26 +542,6 @@ export default function VoidDrop() {
             </motion.div>
           )}
         </AnimatePresence>
-
-        <Toaster
-          position="bottom-center"
-          toastOptions={{
-            duration: 4000,
-            style: {
-              background: '#000',
-              color: '#fff',
-              border: '2px solid #fff',
-              borderRadius: '0',
-              padding: '12px 16px',
-              fontFamily: 'JetBrains Mono, monospace',
-              fontWeight: 'bold',
-              fontSize: isMobile ? '12px' : '16px',
-              minWidth: '250px',
-              boxShadow: isSecret ? '3px 3px 0px #FF007A' : '3px 3px 0px #CCFF00',
-            },
-          }}
-        />
-
       </div>
     </motion.main>
   );

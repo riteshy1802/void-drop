@@ -6,6 +6,8 @@ import { Suspense } from "react";
 import { Loading } from "@/components/loader/Loading";
 import { MainLayout } from "@/components/provider/MainLayout";
 import { TanstackProvider } from "@/components/provider/TanstackProvider";
+import { ToasterWrapper } from "@/components/provider/ToasterWrapper";
+import { DeviceDetector } from "@/components/provider/DeviceDetector";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -59,11 +61,14 @@ export default function RootLayout({
       >
         <TanstackProvider>
           <StoreProvider>
-            <MainLayout>
-              <Suspense fallback={<Loading />}>
-                  {children}
-              </Suspense>
-            </MainLayout>
+            <ToasterWrapper>
+              <DeviceDetector />
+              <MainLayout>
+                <Suspense fallback={<Loading />}>
+                    {children}
+                </Suspense>
+              </MainLayout>
+            </ToasterWrapper>
           </StoreProvider>
         </TanstackProvider>
         <script dangerouslySetInnerHTML={{

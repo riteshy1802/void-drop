@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, use } from "react";
+import React, { useState, useEffect, use, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MetadataSidebar } from "@/components/receive/MetaSidebar";
 import { PayloadViewer } from "@/components/receive/PayloadViewer";
@@ -8,7 +8,7 @@ import { ChevronLeft, Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Loading } from "@/components/loader/Loading";
 import LoadingScreenAfterCodeInput from "@/components/loader/LoadingScreenAfterCodeInput";
-import { Toaster, toast } from 'react-hot-toast';
+import { toast } from 'react-hot-toast';
 import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -52,12 +52,9 @@ export default function DirectLinkPage({ params }: { params: Promise<{ id: strin
   const [currentPassword, setCurrentPassword] = useState("");
   const [decryptedBlob, setDecryptedBlob] = useState<Blob | null>(null);
   const [hasVerified, setHasVerified] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const hasShownErrorRef = useRef(false);
+  const isMobile = useAppSelector((state) => state.device.isMobile);
   const isSecret = useAppSelector((state) => state.privacy.isSecret);
-
-  useEffect(() => {
-    setIsMobile(window.innerWidth < 640);
-  }, []);
 
   const getCloudFrontUrl = (s3Key: string) => {
     return `/get-file/${s3Key}`;
@@ -82,6 +79,8 @@ export default function DirectLinkPage({ params }: { params: Promise<{ id: strin
       }
     },
     onError: (error: any) => {
+      if (hasShownErrorRef.current) return;
+      hasShownErrorRef.current = true;
       if (error.response?.status === 404) {
         toast.error('Upload not found, or shredded.');
         setTimeout(() => {
@@ -90,9 +89,7 @@ export default function DirectLinkPage({ params }: { params: Promise<{ id: strin
         }, 1500);
       } else {
         setIsVerifying(false);
-        toast.error('Verification failed. Please try again.', {
-          duration: 3000
-        });
+        toast.error('Verification failed. Please try again.');
         setTimeout(() => router.push('/receive'), 2000);
       }
     }
@@ -434,25 +431,6 @@ echo "Void cleared."
           )}
         </AnimatePresence>
       </div>
-      
-      <Toaster
-        position="bottom-center"
-        toastOptions={{
-          duration: 4000,
-          style: {
-            background: '#000',
-            color: '#fff',
-            border: '2px solid #fff',
-            borderRadius: '0',
-            padding: '12px 16px',
-            fontFamily: 'JetBrains Mono, monospace',
-            fontWeight: 'bold',
-            fontSize: isMobile ? '12px' : '16px',
-            minWidth: '250px',
-            boxShadow: isSecret ? '3px 3px 0px #FF007A' : '3px 3px 0px #CCFF00',
-          },
-        }}
-      />
     </motion.main>
   );
 }
