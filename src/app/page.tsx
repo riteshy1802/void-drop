@@ -17,7 +17,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { determineUploadType } from "@/lib/fileType";
 import { encryptFile } from "@/lib/password-encrypt-decrypt";
-import MobileScreenLoader from "@/components/loader/MobileScreenLoader";
+// import MobileScreenLoader from "@/components/loader/MobileScreenLoader";
 
 export default function VoidDrop() {
   const router = useRouter();
@@ -48,7 +48,7 @@ export default function VoidDrop() {
   }, []);
 
   const {mutate:uploadFile} = useMutation({
-    mutationFn:async({file, password}: {file:File, password?: string})=>{
+    mutationFn:async({file, password, onProgress}: {file:File, password?: string, onProgress: (percent: number) => void})=>{
       const { data } = await axios.post("/api/sender", {
         fileName: file.name,
         fileSize: file.size,
@@ -62,8 +62,8 @@ export default function VoidDrop() {
       const responseOfS3Upload = await axios.put(result.uploadUrl, file, {
         headers: { "Content-Type": file.type },
         onUploadProgress: (p) => {
-           const percent = Math.round((p.loaded * 100) / p.total!);
-           setUploadProgress(percent);
+           const percent = Math.round((p.loaded * 100) / (p.total || p.loaded));
+           onProgress(percent);
         }
       });
       let response;
@@ -147,7 +147,11 @@ export default function VoidDrop() {
           finalFile = new File([encryptedBlob], fileToUpload.name, { type: "application/octet-stream" });
         }
         
-        uploadFile({ file: finalFile, password: isSecret && password.trim() ? password : undefined });
+        uploadFile({ 
+          file: finalFile, 
+          password: isSecret && password.trim() ? password : undefined,
+          onProgress: (percent) => setUploadProgress(percent)
+        });
       }
     }
   };

@@ -52,7 +52,12 @@ export default function DirectLinkPage({ params }: { params: Promise<{ id: strin
   const [currentPassword, setCurrentPassword] = useState("");
   const [decryptedBlob, setDecryptedBlob] = useState<Blob | null>(null);
   const [hasVerified, setHasVerified] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const isSecret = useAppSelector((state) => state.privacy.isSecret);
+
+  useEffect(() => {
+    setIsMobile(window.innerWidth < 640);
+  }, []);
 
   const getCloudFrontUrl = (s3Key: string) => {
     return `/get-file/${s3Key}`;
@@ -437,13 +442,14 @@ echo "Void cleared."
           style: {
             background: '#000',
             color: '#fff',
-            border: '3px solid #fff',
+            border: '2px solid #fff',
             borderRadius: '0',
-            padding: '16px 24px',
+            padding: '12px 16px',
             fontFamily: 'JetBrains Mono, monospace',
             fontWeight: 'bold',
-            minWidth: '300px',
-            boxShadow: isSecret ? '4px 4px 0px #FF007A' : '4px 4px 0px #CCFF00',
+            fontSize: isMobile ? '12px' : '16px',
+            minWidth: '250px',
+            boxShadow: isSecret ? '3px 3px 0px #FF007A' : '3px 3px 0px #CCFF00',
           },
         }}
       />

@@ -46,7 +46,6 @@
 │                                                                         │
 │  📊 MONITORING: All uploads are logged for security auditing            │
 │  🔍 RATE LIMITING: Aggressive limits prevent abuse                      │
-│  ⏰ EXPIRATION: Maximum file lifetime is configurable                   │
 │                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
@@ -861,24 +860,6 @@ export const retrieveLimit = new Ratelimit({
 **Limits**:
 - **20 retrievals per 6 minutes** per IP address
 - More lenient than uploads (read-heavy workload)
-
-### How Sliding Window Works
-
-```
-Time:     0s    60s   120s   180s   240s   300s
-          |-----|-----|-----|-----|-----|
-Requests: 3     2     4     1     0     5
-
-At 180s: Count = 3 + 2 + 4 = 9 (within limit)
-At 240s: Count = 2 + 4 + 1 = 7 (within limit)
-At 300s: Count = 4 + 1 + 0 + 5 = 10 (at limit)
-At 301s: Count = 1 + 0 + 5 = 6 (oldest request dropped)
-```
-
-**Advantages over Fixed Window**:
-- No burst at window boundaries
-- Smoother rate limiting
-- More accurate request counting
 
 ### Rate Limit Response
 
@@ -1969,7 +1950,7 @@ Need help? Reach out:
 
 <div align="center">
 
-## ⚡ MADE WITH BRAIN VOID ENERGY ⚡
+## ⚡ MADE WITH brain AND void ENERGY ⚡
 
 **Built with passion, secured with paranoia, deployed with confidence.**
 
