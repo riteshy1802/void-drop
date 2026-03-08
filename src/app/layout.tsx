@@ -95,7 +95,7 @@ export const metadata: Metadata = {
     description: "Anonymous file upload with zero-knowledge encryption. Send large files free, no account needed.",
     images: [
       {
-        url: "/opengraph.png",
+        url: `${process.env.NEXT_PUBLIC_APP_URL || "https://void-drop-six.vercel.app"}/opengraph.png`,
         width: 1200,
         height: 630,
         alt: "Void Drop - Secure File Sharing Platform",
@@ -106,7 +106,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Void Drop - No-Registration File Sharing & Instant Online Clipboard",
     description: "Anonymous file upload with zero-knowledge encryption. Send large files free, no account needed.",
-    images: ["/opengraph.png"],
+    images: [`${process.env.NEXT_PUBLIC_APP_URL || "https://void-drop-six.vercel.app"}/opengraph.png`],
   },
   manifest: "/manifest.json",
   appleWebApp: {
@@ -129,6 +129,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        <meta property="og:image" content={`${process.env.NEXT_PUBLIC_APP_URL || "https://void-drop-six.vercel.app"}/opengraph.png`} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
