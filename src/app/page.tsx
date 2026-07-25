@@ -225,8 +225,36 @@ export default function VoidDrop() {
       animate={{ x: 0 }}
       exit={{ x: '-100%' }}
       transition={{ type: "spring", damping: 20 }}
-      className={`flex flex-col !pb-20 items-center pt-12 sm:pt-20 p-2 sm:p-4 transition-colors overflow-x-hidden ${isSecret ? "bg-[#0a0005]" : ""}`}
+      className={`flex flex-col !pb-20 items-center pt-20 sm:pt-28 p-2 sm:p-4 transition-colors overflow-x-hidden ${isSecret ? "bg-[#0a0005]" : ""}`}
     >
+      {/* Privacy Mode Hint Banner */}
+      <AnimatePresence>
+        {!isSecret && (
+          <motion.div
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.3 }}
+            className="fixed top-0 left-0 right-0 z-50 flex justify-center px-3 py-3"
+            style={{ background: "rgba(10,10,10,0.55)", backdropFilter: "blur(6px)" }}
+          >
+            <div className="border border-dashed border-[#CCFF00]/50 px-4 py-1.5 flex items-center gap-2 text-[11px] sm:text-xs font-mono tracking-widest uppercase"
+              style={{ background: "rgba(204,255,0,0.04)" }}>
+              <Shield size={12} className="text-[#CCFF00] shrink-0" />
+              <span className="text-white/70">
+                Toggle <span className="text-[#CCFF00]">Privacy Mode</span> to send files &amp; text securely — end-to-end encrypted.
+              </span>
+              <button
+                onClick={() => dispatch(toggleSecret())}
+                className="ml-2 text-[#CCFF00] border border-dashed border-[#CCFF00]/40 px-2 py-0.5 hover:bg-[#CCFF00]/10 transition-colors cursor-pointer shrink-0"
+              >
+                ENABLE
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Scanline Overlay for Secret Mode */}
       {isSecret && (
         <div className="pointer-events-none fixed inset-0 z-50 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_2px,3px_100%] animate-pulse" />
