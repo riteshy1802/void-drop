@@ -5,7 +5,8 @@
 
 @custom-variant dark (&:is(.dark *));
 :root {
-  --background: #cb8b8b;
+  --background: #0a0a0a;
+  --foreground: #ededed;
   --primary: #CCFF00;
   /* Electric Lime */
   --secondary: #FF007A;
@@ -48,12 +49,7 @@ html {
   overflow-x: hidden;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+
 
 body {
   background: var(--background);

@@ -38,7 +38,7 @@ export default function VoidDrop() {
   const [isCheckingFile, setIsCheckingFile] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
   const MAX_CHARS = Number(process.env.NEXT_PUBLIC_MAX_CHARS);
-  const MAX_FILE_SIZE = Number(process.env.NEXT_PUBLIC_MAX_FILE_SIZE); // 10MB
+  const MAX_FILE_SIZE = Number(process.env.NEXT_PUBLIC_MAX_FILE_SIZE); // 30MB
   const loadingRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const queryclient = useQueryClient();
@@ -177,7 +177,7 @@ export default function VoidDrop() {
 
   const handleFileSelect = async (file: File) => {
     if (file.size > MAX_FILE_SIZE) {
-      toast.error('File size exceeds 10MB limit');
+      toast.error('File size exceeds 30MB limit');
       return;
     }
     
@@ -342,7 +342,7 @@ export default function VoidDrop() {
                           {isDragging ? "RELEASE TO UPLOAD" : "DROP FILE HERE"}
                         </span>
                         <span className="text-[10px] mt-2 opacity-50">OR CLICK TO BROWSE</span>
-                        <span className="text-[10px] mt-1 opacity-50">MAX SIZE: 10MB</span>
+                        <span className="text-[10px] mt-1 opacity-50">MAX SIZE: 30MB</span>
                         <input
                           ref={fileInputRef}
                           type="file"

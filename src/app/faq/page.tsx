@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation'
 const faqs = [
   {
     question: "How to Send a File That is Too Big for Email?",
-    answer: "Use Void Drop to send large files free without email size limits. Simply upload your file (up to 10MB), get a shareable link, and send it to anyone. No account registration required."
+    answer: "Use Void Drop to send large files free without email size limits. Simply upload your file (up to 30MB), get a shareable link, qr code, and send it to anyone. No account registration required."
   },
   {
     question: "Where Can I Paste Text to Access it on Another Computer?",
@@ -32,7 +32,7 @@ const faqs = [
   },
   {
     question: "What's the Maximum File Size I Can Transfer?",
-    answer: "Void Drop currently supports files up to 10MB. Perfect for high-speed video file sharing, uncompressed image upload, audio files, documents, and code files."
+    answer: "Void Drop currently supports files up to 30MB. Perfect for high-speed video file sharing, uncompressed image upload, audio files, documents, and code files."
   },
   {
     question: "How Long Are Files Stored?",
