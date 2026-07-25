@@ -225,7 +225,7 @@ export default function VoidDrop() {
       animate={{ x: 0 }}
       exit={{ x: '-100%' }}
       transition={{ type: "spring", damping: 20 }}
-      className={`flex flex-col !pb-20 items-center pt-20 sm:pt-28 p-2 sm:p-4 transition-colors overflow-x-hidden ${isSecret ? "bg-[#0a0005]" : ""}`}
+      className={`flex flex-col !pb-20 items-center pt-28 sm:pt-28 p-2 sm:p-4 transition-colors overflow-x-hidden ${isSecret ? "bg-[#0a0005]" : ""}`}
     >
       {/* Privacy Mode Hint Banner */}
       <AnimatePresence>
