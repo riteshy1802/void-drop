@@ -140,3 +140,4 @@ To add custom offline page, update `sw.js` to cache specific routes.
 - ✅ `public/manifest.json` - Created
 - ✅ `public/sw.js` - Created
 - ✅ `public/icon-*.png` - Created (needs replacement)
+
